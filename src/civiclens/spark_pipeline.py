@@ -39,7 +39,16 @@ def get_spark(app: str = "civiclens", master: str | None = None, driver_memory: 
     from civiclens.config import load_config, spark_env
     spark_env()
     res = load_config()["resources"]
-    return (SparkSession.builder.master(master or res["spark_master"]).appName(app)
+    want_mem = driver_memory or res["spark_driver_memory"]
+    active = SparkSession.getActiveSession()
+    if active is not None:
+        have = active.sparkContext.getConf().get("spark.driver.memory", "1g")
+        if have != want_mem:
+            # The JVM heap is fixed at launch; reusing a JVM started elsewhere silently ignores
+            # spark.driver.memory (reproduction finding 2026-10-10: OOM in the combined `all` stage).
+            raise RuntimeError(f"active Spark JVM has driver memory {have}, need {want_mem}; "
+                               "run this stage in a fresh process")
+    spark = (SparkSession.builder.master(master or res["spark_master"]).appName(app)
             .config("spark.driver.memory", driver_memory or res["spark_driver_memory"])
             .config("spark.sql.session.timeZone", "UTC")
             .config("spark.sql.ansi.enabled", "true")
@@ -47,6 +56,11 @@ def get_spark(app: str = "civiclens", master: str | None = None, driver_memory: 
             .config("spark.sql.adaptive.enabled", "true")
             .config("spark.ui.showConsoleProgress", "false")
             .getOrCreate())
+    have = spark.sparkContext.getConf().get("spark.driver.memory", "1g")
+    if have != want_mem:
+        spark.stop()
+        raise RuntimeError(f"Spark JVM started with driver memory {have}, need {want_mem}; use a fresh process")
+    return spark
 
 
 def source_schema():

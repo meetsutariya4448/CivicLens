@@ -204,13 +204,14 @@ def stage_all(args) -> dict:
     from civiclens.quality import build_source_pages
     from civiclens.reporting import build_figures, build_tableau_exports
     from civiclens.simulate import run_all
-    from civiclens.smoke import run_smoke
     from civiclens.study import export_public_tables, run_main_study, run_recent_study, run_sensitivities
     from civiclens.tableau import write_twb
     from civiclens.config import TABLES
     t0 = time.perf_counter()
     log = {}
-    log["smoke"] = run_smoke()["passed"]
+    import subprocess
+    # Spark stages run in their own processes so each JVM gets its configured heap.
+    log["smoke"] = subprocess.run([sys.executable, "-m", "civiclens.run", "smoke"], check=True).returncode == 0
     for p in sorted((PRIVATE / "manifests").iterdir()):
         if (p / "manifest.json").exists():
             build_source_pages(p.name)
@@ -229,7 +230,8 @@ def stage_all(args) -> dict:
     log["twb"] = write_twb()["marks"]
     log["figures"] = len(build_figures())
     if not args.skip_engineering:
-        log["engineering_all_identical"] = stage_engineering(args)["parity"]["all_identical"]
+        subprocess.run([sys.executable, "-m", "civiclens.run", "engineering"], check=True)
+        log["engineering_all_identical"] = json.loads((PRIVATE / "engineering_evidence.json").read_text())["parity"]["all_identical"]
     log["seconds"] = round(time.perf_counter() - t0, 1)
     _log_stage("all", log)
     print(json.dumps(log, indent=1, default=str))
