@@ -131,6 +131,8 @@ def summarize(durations_ms, events, horizon_days: float = 30.0, h_short: float =
     med = median_time(km)
     out["median_days"] = med
     out["median_status"] = "reached" if med is not None else "not reached"
+    # Closed-only comparators over the records passed in. Callers with horizon-capped inputs must
+    # recompute these from uncapped durations (see study.run_main_study); SAP §7.
     closed = e
     capped = np.minimum(t[closed], tau_ms) / MS_PER_DAY
     out["closed_only_mean_capped_h"] = float(capped.mean()) if capped.size else float("nan")

@@ -1,0 +1,25 @@
+{
+ "date_utc": "2026-10-10",
+ "clone_commit": "e97a6f2",
+ "env": "new uv venv from requirements.lock (Python 3.12.15)",
+ "inputs_copied": [
+  "data/raw (206 MB: 4 NYC snapshots + census)",
+  "artifacts/private/manifests",
+  "artifacts/private/cutoff_main.json"
+ ],
+ "command": "python -m civiclens.run all",
+ "wall_seconds": 197.6,
+ "status_counts": {
+  "byte-identical": 47,
+  "equal within tolerance (row order normalized)": 7,
+  "identical (path-normalized)": 1
+ },
+ "max_abs_numeric_diff": 4.263256414560601e-14,
+ "engineering_all_identical": true,
+ "tests_in_clone": "80 passed, 3 skipped (S3/Databricks/inventory private evidence intentionally not copied)",
+ "attempts": [
+  "#1 FAIL JVM heap reuse (fixed)",
+  "#2 PASS values; exposed nondeterministic export order, randomized workbook ids and a coverage-label bug (fixed)",
+  "#3 PASS (this record)"
+ ]
+}

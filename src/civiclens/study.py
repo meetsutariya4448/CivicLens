@@ -136,6 +136,14 @@ def run_main_study(final_draws: int | None = None, dev_draws: int | None = None)
             d = ar if axis == "ALL" else ar[ar[axis] == g]
             t, e = d["t30_ms"].to_numpy(np.int64), d["e30"].to_numpy(bool)
             s = summarize(t, e)
+            # SAP §7: closed-only comparators use ALL eligible recorded closures (event at any time ≤ C);
+            # capped = mean min(D, 30); unrestricted = mean D (a different estimand).
+            ev = d["event"].to_numpy(bool)
+            u = d["u_ms"].to_numpy(np.int64)
+            s["closed_only_n"] = int(ev.sum())
+            s["closed_after_day30_n"] = int(np.sum(ev & (u > 30 * MS_PER_DAY)))
+            s["closed_only_mean_capped_h"] = float(np.minimum(u[ev], 30 * MS_PER_DAY).mean() / MS_PER_DAY)
+            s["closed_only_mean_unrestricted"] = float(u[ev].mean() / MS_PER_DAY)
             s.update({"axis": axis, "group_id": g, "creation_weeks": int(d["created_week_start"].nunique())})
             group_rows.append(s)
             idt = mature_identity_check(d["u_ms"].to_numpy(np.int64), d["event"].to_numpy(bool))
@@ -381,7 +389,8 @@ def run_recent_study() -> dict:
                 row[f"F{h}_complete_followup_subset"] = float(np.mean((e & (u <= h * MS_PER_DAY))[full.to_numpy()])) if full.any() else None
                 row[f"n_complete_followup_{h}"] = int(full.sum())
             row["RMST30_km"] = rmst(km, 30) if row["n_at_risk_30"] >= 50 else None
-            row["closed_only_mean_capped30"] = s["closed_only_mean_capped_h"]
+            row["closed_only_mean_capped30"] = float(np.minimum(u[e], 30 * MS_PER_DAY).mean() / MS_PER_DAY)
+            row["closed_only_mean_unrestricted"] = float(u[e].mean() / MS_PER_DAY)
             row["bootstrap_interval"] = "withheld: < 20 creation-week clusters" if weeks < 20 else "eligible"
             rows.append(row)
             for rr in risk_table(np.minimum(u, 30 * MS_PER_DAY), e & (u <= 30 * MS_PER_DAY)):
