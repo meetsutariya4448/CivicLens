@@ -1,6 +1,6 @@
 check_id,violations
 channel_numerators_sum_to_all,0
-population_constant_across_channels,0
-rates_key_unique,0
 known_plus_unknown_equals_all,0
+population_constant_across_channels,0
 positive_population,0
+rates_key_unique,0

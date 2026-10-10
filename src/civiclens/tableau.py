@@ -37,6 +37,13 @@ def _cols(csv: str) -> list[tuple[str, str, str, str]]:
     return out
 
 
+def _uuid(name: str) -> str:
+    """Deterministic UUID-shaped id (Python's hash() is randomized per process)."""
+    import hashlib
+    h = hashlib.sha256(name.encode()).hexdigest()
+    return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}".upper()
+
+
 def _ds_name(csv: str) -> str:
     return "federated." + csv.replace(".csv", "")
 
@@ -133,7 +140,7 @@ def worksheet_xml(name: str, ds: str, deps: list[tuple[str, str, str, str, str]]
         <rows>{rows}</rows>
         <cols>{cols}</cols>
       </table>
-      <simple-id uuid='{{00000000-0000-0000-0000-{abs(hash(name)) % 10**12:012d}}}' />
+      <simple-id uuid='{{{_uuid(name)}}}' />
     </worksheet>"""
 
 

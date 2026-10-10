@@ -1,5 +1,5 @@
 analysis_id,comparison_id,group_id,n_eligible,n_retained,coverage
-civiclens_heat2024_v1,borough_bronx_minus_brooklyn,BROOKLYN,68371.0,68371.0,1.0
 civiclens_heat2024_v1,borough_bronx_minus_brooklyn,BRONX,95473.0,95473.0,1.0
-civiclens_heat2024_v1,channel_phone_minus_online,PHONE,93511.0,93378.0,0.9985777074354889
+civiclens_heat2024_v1,borough_bronx_minus_brooklyn,BROOKLYN,68371.0,68371.0,1.0
 civiclens_heat2024_v1,channel_phone_minus_online,ONLINE,121992.0,121870.0,0.9989999344219294
+civiclens_heat2024_v1,channel_phone_minus_online,PHONE,93511.0,93378.0,0.9985777074354889

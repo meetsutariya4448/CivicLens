@@ -1,7 +1,7 @@
 check_id,violations
-first_risk_equals_group_size,0
-risk_nonnegative,0
 departures_le_risk,0
-risk_decreases_by_departures,0
-times_within_horizon,0
+first_risk_equals_group_size,0
 key_unique,0
+risk_decreases_by_departures,0
+risk_nonnegative,0
+times_within_horizon,0

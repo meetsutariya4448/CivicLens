@@ -119,7 +119,8 @@ def export(spec: CohortSpec, r: SqlRunner, tables: list[str], private: bool) -> 
         if not exists:
             continue
         p = out / f"{t}.parquet"
-        r.con.execute(f"COPY {t} TO '{p}' (FORMAT PARQUET)")
+        # ORDER BY ALL: parallel GROUP BY output order is not deterministic; sorted exports are byte-stable
+        r.con.execute(f"COPY (SELECT * FROM {t} ORDER BY ALL) TO '{p}' (FORMAT PARQUET)")
         written[t] = str(p)
     return written
 
