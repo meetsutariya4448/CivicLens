@@ -1,0 +1,13 @@
+comparison_id,population,metric,n_a,n_b,raw_diff,standardized_diff,status
+borough_bronx_minus_brooklyn,all_weeks,F7,95473,68371,0.013452693140735605,0.012820819554040574,ok
+borough_bronx_minus_brooklyn,all_weeks,F30,95473,68371,0.010315068027901275,0.009736131853345098,ok
+borough_bronx_minus_brooklyn,all_weeks,RMST30,95473,68371,-0.7133592789401775,-0.6841964880438955,ok
+borough_bronx_minus_brooklyn,excluding_high_volume_weeks,F7,82957,59327,0.015189539138074415,0.01288117484067608,ok
+borough_bronx_minus_brooklyn,excluding_high_volume_weeks,F30,82957,59327,0.011581496773698463,0.009533861102028585,ok
+borough_bronx_minus_brooklyn,excluding_high_volume_weeks,RMST30,82957,59327,-0.75115113913016,-0.659765835852397,ok
+channel_phone_minus_online,all_weeks,F7,93511,121992,-0.01156113418984428,-0.006273381273744882,ok
+channel_phone_minus_online,all_weeks,F30,93511,121992,-0.011485518331965427,-0.006409856271902048,ok
+channel_phone_minus_online,all_weeks,RMST30,93511,121992,0.4196636402606102,0.18919363372328313,ok
+channel_phone_minus_online,excluding_high_volume_weeks,F7,82142,104579,-0.013100336464954787,-0.006365687479498727,ok
+channel_phone_minus_online,excluding_high_volume_weeks,F30,82142,104579,-0.01300816629637258,-0.006427341615773519,ok
+channel_phone_minus_online,excluding_high_volume_weeks,RMST30,82142,104579,0.45460253352952185,0.17187461057870101,ok

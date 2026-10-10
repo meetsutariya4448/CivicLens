@@ -1,0 +1,4 @@
+analysis_id,step_order,step,n
+civiclens_heat2024_v1_recent60,1,canonical requests in scope,11056
+civiclens_heat2024_v1_recent60,2,ineligible: created after cutoff,0
+civiclens_heat2024_v1_recent60,100,eligible for duration analysis,11056

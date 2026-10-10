@@ -1,0 +1,6 @@
+scenario,reps,draws_per_rep,truth_std_rmst_diff,coverage_95,joint_coverage_two_contrast_bonferroni_975,mc_se_95,mean_interval_width,diagnostic_range,pass_95,true_F30,km_F30_mean_independent_censoring,bias_independent,km_F30_mean_informative_censoring,bias_informative,interpretation,bound_containment_rate,pass,raw_diff_A_minus_B,standardized_diff_A_minus_B,raw_sign_reversed
+iid,1000.0,500.0,0.4992250500974067,0.938,0.924,0.006892024376045111,0.24922195547579334,0.92-0.98,True,,,,,,,,,,,
+week_shocks,1000.0,500.0,0.4955035121172491,0.926,0.923,0.006892024376045111,0.28659167655427703,0.92-0.98,True,,,,,,,,,,,
+informative_censoring,200.0,,,,,,,,,0.8646647167633873,0.8651012028218729,0.00043648605848556343,0.906791612838939,0.042126896075551756,KM unbiased under independent censoring; biased upward when slow requests are censored early (assumption A4 failure).,,,,,
+missing_event_dates,500.0,,,,,,,,,,,,,,,1.0,True,,,
+composition,,,,,,,,,,,,,,,,,,-6.341524208245078,0.8423631590042078,True
