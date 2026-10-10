@@ -1,0 +1,8 @@
+check_id,value
+rows_pre,5.0
+rows_post,5.0
+numerator_pre,264750.0
+numerator_post,264750.0
+unmatched_rows,0.0
+unmatched_requests,0.0
+matched_without_population,0.0

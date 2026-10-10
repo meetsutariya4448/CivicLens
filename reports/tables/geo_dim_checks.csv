@@ -1,0 +1,10 @@
+check_id,value,pass
+borough_map_rows,5,True
+borough_map_borough_unique,0,True
+borough_map_geoid_unique,0,True
+census_rows_for_vintage,5,True
+census_vintage_geoid_unique,0,True
+map_geoids_missing_in_census,0,True
+census_geoids_unexpected,0,True
+census_positive_estimates,5,True
+census_state_county_consistent,5,True

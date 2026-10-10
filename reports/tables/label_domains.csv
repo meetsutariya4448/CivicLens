@@ -1,0 +1,13 @@
+field,label,occurrences
+status,Open,2967
+status,Closed,261783
+open_data_channel_type,MOBILE,49202
+open_data_channel_type,ONLINE,122012
+open_data_channel_type,PHONE,93536
+borough,BROOKLYN,68385
+borough,MANHATTAN,60868
+borough,QUEENS,37151
+borough,BRONX,95495
+borough,STATEN ISLAND,2851
+descriptor,ENTIRE BUILDING,174641
+descriptor,APARTMENT ONLY,90109

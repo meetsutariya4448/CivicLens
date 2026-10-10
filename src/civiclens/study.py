@@ -397,3 +397,56 @@ def run_recent_study() -> dict:
     flow.to_csv(TABLES / "recent_cohort_exclusion_flow.csv", index=False)
     return {"snapshot_id": snap, "analysis_id": spec.analysis_id, "window": [spec.from_local, spec.to_local],
             "n": len(ar), "weeks": weeks, "rows": rows}
+
+
+def suppress(df: pd.DataFrame, count_col: str, group_cols: list[str], min_cell: int) -> pd.DataFrame:
+    """Primary (1..min_cell-1) plus complementary suppression within each margin group."""
+    d = df.copy()
+    d["suppressed"] = (d[count_col] > 0) & (d[count_col] < min_cell)
+    for _, idx in d.groupby(group_cols).groups.items():
+        sub = d.loc[idx]
+        if sub["suppressed"].sum() == 1 and len(sub) > 1:
+            cand = sub[~sub["suppressed"]].sort_values(count_col).index[0]
+            d.loc[cand, "suppressed"] = True
+    d[count_col] = d[count_col].where(~d["suppressed"])
+    return d
+
+
+def export_public_tables() -> list[str]:
+    from civiclens.cohorts import load_table
+    cfg = load_config()
+    snap = sorted(p.name for p in (PRIVATE / "manifests").iterdir() if p.name.startswith("heat2024_"))[-1]
+    spec = spec_main(snap)
+    agg = lambda n: load_table(spec, n, private=False)  # noqa: E731
+    written = []
+    for n in ["weekly_volume", "exclusion_flow", "qa_rollup", "label_domains", "reference_weights",
+              "cell_support", "comparison_coverage", "comparison_status", "reconciliation_checks",
+              "geo_dim_checks", "geo_join_qa", "rate_checks", "risk_set_checks"]:
+        agg(n).to_csv(TABLES / f"{n}.csv", index=False)
+        written.append(n)
+    # Month composition from each request's own NY creation month (all in-scope requests,
+    # including quarantined ones; volume eligibility, not duration eligibility).
+    sens = load_table(spec, "sensitivity_requests")
+    mc = sens.groupby(["created_month", "borough", "channel", "descriptor"], as_index=False).size()
+    mc = mc.rename(columns={"size": "n"})
+    sup = suppress(mc, "n", ["created_month", "borough"], cfg["privacy"]["public_min_cell"])
+    sup.to_csv(TABLES / "volume_composition.csv", index=False)
+    written.append("volume_composition")
+    # acquisition summary (snapshot-level, no request rows)
+    rows = []
+    for p in sorted((PRIVATE / "manifests").iterdir()):
+        s = p / "summary.json"
+        if s.exists():
+            m = json.loads(s.read_text())
+            rows.append({"snapshot_id": m["snapshot_id"], "cohort": m["cohort"],
+                         "extraction_start_utc": m["extraction_interval_utc"][0],
+                         "extraction_end_utc": m["extraction_interval_utc"][1],
+                         "rows_acquired": m["rows_acquired"], "scope_count_before": m["scope_count_before"],
+                         "scope_count_after": m["scope_count_after"], "partitions": m["partitions_total"],
+                         "partitions_stable": m["partitions_stable"], "raw_bytes": m["raw_bytes"],
+                         "gzip_bytes": m["file_bytes"], "rowsUpdatedAt_before": m["metadata_before"]["rowsUpdatedAt"],
+                         "rowsUpdatedAt_after": m["metadata_after"]["rowsUpdatedAt"],
+                         "cutoff_ny_local": m["cutoff"]["cutoff_ny_local"], "wall_seconds": m.get("wall_seconds")})
+    pd.DataFrame(rows).to_csv(TABLES / "acquisition_summary.csv", index=False)
+    written.append("acquisition_summary")
+    return written

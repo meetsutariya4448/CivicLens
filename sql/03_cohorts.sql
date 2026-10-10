@@ -135,7 +135,7 @@ CREATE OR REPLACE TABLE sensitivity_requests AS
 SELECT
     getvariable('analysis_id')                                   AS analysis_id,
     b.unique_key, b.borough_c AS borough, b.channel_c AS channel, b.descriptor_c AS descriptor,
-    b.created_week_start, b.created_quarter, b.status_class,
+    b.created_week_start, b.created_quarter, b.created_month, b.status_class,
     q.disposition, q.primary_reason,
     b.created_tz_status, b.closed_tz_status,
     b.created_utc_ms, b.closed_utc_ms,

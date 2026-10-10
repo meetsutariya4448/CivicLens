@@ -1,0 +1,14 @@
+check_id,lhs,rhs,pass
+occurrence_identity: raw = rejects + conflict_occ + redundant + canonical,264750.0,264750,True
+unique_key_identity: keyed groups = canonical + conflict groups,264750.0,264750,True
+requests_snapshot unique on key,264750.0,264750,True
+request_quality one row per canonical request,264750.0,264750,True
+in-scope dispositions sum,264750.0,264750,True
+analysis_requests = in-scope ready,264692.0,264692,True
+analysis_requests unique on key,264692.0,264692,True
+"quality_reasons unique on (key, reason)",58.0,58,True
+all partitions reconciled to manifest,366.0,366,True
+no negative eligible durations,0.0,0,True
+no event beyond cutoff,0.0,0,True
+in-scope creation inside window,0.0,0,True
+exclusion flow conserves requests,264750.0,264750,True
