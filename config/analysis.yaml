@@ -142,6 +142,8 @@ sensitivities:
   - "quarterly estimates"
   - "four-week block vs week bootstrap"
   - "high-volume weeks excluded (different-population sensitivity)"
+
+sensitivity_rules:
   high_volume_week_rule: "weekly count > 2 x median weekly count of the same creation quarter (counts only, outcome-blind)"
 
 geography:
@@ -183,4 +185,23 @@ resources:
 
 outcome_blind_addendum:
   # Filled after full-cohort vocabulary/support audit, before survival code runs.
-  status: "pending"
+  # Inputs: label_domains, qa_rollup, cell_support, comparison_coverage, weekly_volume
+  # (counts, creation weeks and follow-up length only — no closure durations or event counts).
+  status: "frozen"
+  frozen_utc: "2026-10-10T17:05:00Z"
+  snapshot_id: "heat2024_20261010T163633Z"
+  cutoff_ny_local: "2026-10-09T00:00:00"
+  observed_status_vocabulary: {Closed: 261783, Open: 2967}   # no unknown statuses
+  descriptor_levels: ["APARTMENT ONLY", "ENTIRE BUILDING"]     # 90,109 / 174,641; no missing
+  channel_levels: ["ONLINE", "PHONE", "MOBILE"]                # no missing/unexpected
+  borough_levels: ["BRONX", "BROOKLYN", "MANHATTAN", "QUEENS", "STATEN ISLAND"]  # no unknown
+  unknown_category_policy_effect: "moot: no unknown descriptor/channel/borough values in the cohort"
+  identity_audit: "264,750 occurrences = 264,750 distinct keys; 0 structural rejects, 0 conflict groups, 0 identical redundancies"
+  duration_quarantine: "58 created_dst_ambiguous (2024-11-03 01:00-01:59); no other quarantine reasons"
+  borough_contrast_support: "24/24 cells supported; coverage BRONX 1.000, BROOKLYN 1.000 -> standardize"
+  channel_contrast_support: "37/40 cells supported (3 STATEN ISLAND cells too_few_requests: ENTIRE BUILDING 2024Q2/2024Q3, APARTMENT ONLY 2024Q3); coverage PHONE 0.99858, ONLINE 0.99900 -> standardize"
+  bootstrap_clusters: "53 Monday-start creation weeks (2024-01-01 .. 2024-12-30; the last has 2 days)"
+  high_volume_weeks_by_frozen_rule: ["2024-01-15", "2024-04-01", "2024-04-15", "2024-04-22"]
+  high_volume_rule_note: "April weeks are flagged because the Q2 median is dominated by low summer volume; applied as frozen (sensitivity only)."
+  zero_volume_days: ["2024-04-11", "2024-04-12", "2024-04-13", "2024-04-14", "2024-07-13"]
+  zero_volume_note: "Acquired stable with 0 rows; treated as confirmed zero for the live source but flagged as a possible recording gap (no analysis change)."
