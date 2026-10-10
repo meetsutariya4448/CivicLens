@@ -1,0 +1,604 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook source-build='2026.2.3 (20262.26.0000.0000)' source-platform='mac' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <preferences>
+    <preference name='ui.encoding.shelf.height' value='24' />
+    <preference name='ui.shelf.height' value='26' />
+  </preferences>
+  <datasources>
+    <datasource caption="volume_composition" inline='true' name='federated.volume_composition' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="volume_composition" name='textscan.volume_composition'>
+            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="volume_composition.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.volume_composition' name="volume_composition.csv" table='[volume_composition#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name="created_month" ordinal='0' />
+            <column datatype='string' name="borough" ordinal='1' />
+            <column datatype='string' name="channel" ordinal='2' />
+            <column datatype='string' name="descriptor" ordinal='3' />
+            <column datatype='real' name="n" ordinal='4' />
+            <column datatype='boolean' name="suppressed" ordinal='5' />
+            <column datatype='string' name="analysis_id" ordinal='6' />
+            <column datatype='string' name="preset_id" ordinal='7' />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled='yes' />
+      <column datatype='string' name="[created_month]" role='dimension' type='nominal' />
+      <column datatype='string' name="[borough]" role='dimension' type='nominal' />
+      <column datatype='string' name="[channel]" role='dimension' type='nominal' />
+      <column datatype='string' name="[descriptor]" role='dimension' type='nominal' />
+      <column datatype='real' name="[n]" role='measure' type='quantitative' />
+      <column datatype='boolean' name="[suppressed]" role='dimension' type='nominal' />
+      <column datatype='string' name="[analysis_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
+    </datasource>
+    <datasource caption="closure_curves" inline='true' name='federated.closure_curves' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="closure_curves" name='textscan.closure_curves'>
+            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="closure_curves.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.closure_curves' name="closure_curves.csv" table='[closure_curves#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name="analysis_id" ordinal='0' />
+            <column datatype='string' name="preset_id" ordinal='1' />
+            <column datatype='string' name="comparison_axis" ordinal='2' />
+            <column datatype='string' name="group_id" ordinal='3' />
+            <column datatype='string' name="curve_type" ordinal='4' />
+            <column datatype='real' name="time_days" ordinal='5' />
+            <column datatype='real' name="survival" ordinal='6' />
+            <column datatype='real' name="survival_lo" ordinal='7' />
+            <column datatype='real' name="survival_hi" ordinal='8' />
+            <column datatype='real' name="pct_not_closed" ordinal='9' />
+            <column datatype='real' name="pct_not_closed_lo" ordinal='10' />
+            <column datatype='real' name="pct_not_closed_hi" ordinal='11' />
+            <column datatype='real' name="n_at_risk" ordinal='12' />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled='yes' />
+      <column datatype='string' name="[analysis_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[comparison_axis]" role='dimension' type='nominal' />
+      <column datatype='string' name="[group_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[curve_type]" role='dimension' type='nominal' />
+      <column datatype='real' name="[time_days]" role='dimension' type='quantitative' />
+      <column datatype='real' name="[survival]" role='measure' type='quantitative' />
+      <column datatype='real' name="[survival_lo]" role='measure' type='quantitative' />
+      <column datatype='real' name="[survival_hi]" role='measure' type='quantitative' />
+      <column datatype='real' name="[pct_not_closed]" role='measure' type='quantitative' />
+      <column datatype='real' name="[pct_not_closed_lo]" role='measure' type='quantitative' />
+      <column datatype='real' name="[pct_not_closed_hi]" role='measure' type='quantitative' />
+      <column datatype='real' name="[n_at_risk]" role='measure' type='quantitative' />
+    </datasource>
+    <datasource caption="closure_metrics" inline='true' name='federated.closure_metrics' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="closure_metrics" name='textscan.closure_metrics'>
+            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="closure_metrics.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.closure_metrics' name="closure_metrics.csv" table='[closure_metrics#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name="analysis_id" ordinal='0' />
+            <column datatype='string' name="preset_id" ordinal='1' />
+            <column datatype='string' name="comparison_axis" ordinal='2' />
+            <column datatype='string' name="group_id" ordinal='3' />
+            <column datatype='string' name="metric" ordinal='4' />
+            <column datatype='string' name="unit" ordinal='5' />
+            <column datatype='string' name="method_variant" ordinal='6' />
+            <column datatype='real' name="estimate" ordinal='7' />
+            <column datatype='real' name="lo" ordinal='8' />
+            <column datatype='real' name="hi" ordinal='9' />
+            <column datatype='string' name="interval" ordinal='10' />
+            <column datatype='integer' name="n" ordinal='11' />
+            <column datatype='integer' name="creation_weeks" ordinal='12' />
+            <column datatype='string' name="status" ordinal='13' />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled='yes' />
+      <column datatype='string' name="[analysis_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[comparison_axis]" role='dimension' type='nominal' />
+      <column datatype='string' name="[group_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[metric]" role='dimension' type='nominal' />
+      <column datatype='string' name="[unit]" role='dimension' type='nominal' />
+      <column datatype='string' name="[method_variant]" role='dimension' type='nominal' />
+      <column datatype='real' name="[estimate]" role='measure' type='quantitative' />
+      <column datatype='real' name="[lo]" role='measure' type='quantitative' />
+      <column datatype='real' name="[hi]" role='measure' type='quantitative' />
+      <column datatype='string' name="[interval]" role='dimension' type='nominal' />
+      <column datatype='integer' name="[n]" role='measure' type='quantitative' />
+      <column datatype='integer' name="[creation_weeks]" role='measure' type='quantitative' />
+      <column datatype='string' name="[status]" role='dimension' type='nominal' />
+      <column caption="interval width" datatype='real' name='[Calculation_ci_width]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula="MIN([hi]) - MIN([lo])" />
+      </column>
+    </datasource>
+    <datasource caption="comparison_metrics" inline='true' name='federated.comparison_metrics' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="comparison_metrics" name='textscan.comparison_metrics'>
+            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="comparison_metrics.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.comparison_metrics' name="comparison_metrics.csv" table='[comparison_metrics#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name="analysis_id" ordinal='0' />
+            <column datatype='string' name="preset_id" ordinal='1' />
+            <column datatype='string' name="contrast_id" ordinal='2' />
+            <column datatype='string' name="contrast_label" ordinal='3' />
+            <column datatype='string' name="metric" ordinal='4' />
+            <column datatype='string' name="unit" ordinal='5' />
+            <column datatype='string' name="raw_or_standardized" ordinal='6' />
+            <column datatype='boolean' name="primary" ordinal='7' />
+            <column datatype='real' name="difference" ordinal='8' />
+            <column datatype='real' name="ci95_lo" ordinal='9' />
+            <column datatype='real' name="ci95_hi" ordinal='10' />
+            <column datatype='real' name="bonf975_lo" ordinal='11' />
+            <column datatype='real' name="bonf975_hi" ordinal='12' />
+            <column datatype='real' name="block4_lo" ordinal='13' />
+            <column datatype='real' name="block4_hi" ordinal='14' />
+            <column datatype='string' name="block4_status" ordinal='15' />
+            <column datatype='real' name="coverage_group_a" ordinal='16' />
+            <column datatype='real' name="coverage_group_b" ordinal='17' />
+            <column datatype='string' name="weighting_id" ordinal='18' />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled='yes' />
+      <column datatype='string' name="[analysis_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[contrast_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[contrast_label]" role='dimension' type='nominal' />
+      <column datatype='string' name="[metric]" role='dimension' type='nominal' />
+      <column datatype='string' name="[unit]" role='dimension' type='nominal' />
+      <column datatype='string' name="[raw_or_standardized]" role='dimension' type='nominal' />
+      <column datatype='boolean' name="[primary]" role='dimension' type='nominal' />
+      <column datatype='real' name="[difference]" role='measure' type='quantitative' />
+      <column datatype='real' name="[ci95_lo]" role='measure' type='quantitative' />
+      <column datatype='real' name="[ci95_hi]" role='measure' type='quantitative' />
+      <column datatype='real' name="[bonf975_lo]" role='measure' type='quantitative' />
+      <column datatype='real' name="[bonf975_hi]" role='measure' type='quantitative' />
+      <column datatype='real' name="[block4_lo]" role='measure' type='quantitative' />
+      <column datatype='real' name="[block4_hi]" role='measure' type='quantitative' />
+      <column datatype='string' name="[block4_status]" role='dimension' type='nominal' />
+      <column datatype='real' name="[coverage_group_a]" role='measure' type='quantitative' />
+      <column datatype='real' name="[coverage_group_b]" role='measure' type='quantitative' />
+      <column datatype='string' name="[weighting_id]" role='dimension' type='nominal' />
+      <column caption="95% interval width" datatype='real' name='[Calculation_cmp_width]' role='measure' type='quantitative'>
+        <calculation class='tableau' formula="MIN([ci95_hi]) - MIN([ci95_lo])" />
+      </column>
+    </datasource>
+    <datasource caption="borough_rates_quality" inline='true' name='federated.borough_rates_quality' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="borough_rates_quality" name='textscan.borough_rates_quality'>
+            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="borough_rates_quality.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.borough_rates_quality' name="borough_rates_quality.csv" table='[borough_rates_quality#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name="analysis_id" ordinal='0' />
+            <column datatype='string' name="preset_id" ordinal='1' />
+            <column datatype='string' name="borough" ordinal='2' />
+            <column datatype='integer' name="geoid" ordinal='3' />
+            <column datatype='string' name="county" ordinal='4' />
+            <column datatype='real' name="n_requests" ordinal='5' />
+            <column datatype='integer' name="n_duration_eligible" ordinal='6' />
+            <column datatype='integer' name="population" ordinal='7' />
+            <column datatype='string' name="acs_vintage" ordinal='8' />
+            <column datatype='integer' name="moe_raw" ordinal='9' />
+            <column datatype='string' name="moe_sensitivity_status" ordinal='10' />
+            <column datatype='real' name="rate_per_1000" ordinal='11' />
+            <column datatype='real' name="rate_online" ordinal='12' />
+            <column datatype='real' name="rate_phone" ordinal='13' />
+            <column datatype='real' name="rate_mobile" ordinal='14' />
+            <column datatype='real' name="share_online" ordinal='15' />
+            <column datatype='real' name="share_phone" ordinal='16' />
+            <column datatype='real' name="share_mobile" ordinal='17' />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled='yes' />
+      <column datatype='string' name="[analysis_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[borough]" role='dimension' type='nominal' />
+      <column datatype='integer' name="[geoid]" role='dimension' type='quantitative' />
+      <column datatype='string' name="[county]" role='dimension' type='nominal' />
+      <column datatype='real' name="[n_requests]" role='measure' type='quantitative' />
+      <column datatype='integer' name="[n_duration_eligible]" role='measure' type='quantitative' />
+      <column datatype='integer' name="[population]" role='measure' type='quantitative' />
+      <column datatype='string' name="[acs_vintage]" role='dimension' type='nominal' />
+      <column datatype='integer' name="[moe_raw]" role='measure' type='quantitative' />
+      <column datatype='string' name="[moe_sensitivity_status]" role='dimension' type='nominal' />
+      <column datatype='real' name="[rate_per_1000]" role='measure' type='quantitative' />
+      <column datatype='real' name="[rate_online]" role='measure' type='quantitative' />
+      <column datatype='real' name="[rate_phone]" role='measure' type='quantitative' />
+      <column datatype='real' name="[rate_mobile]" role='measure' type='quantitative' />
+      <column datatype='real' name="[share_online]" role='measure' type='quantitative' />
+      <column datatype='real' name="[share_phone]" role='measure' type='quantitative' />
+      <column datatype='real' name="[share_mobile]" role='measure' type='quantitative' />
+    </datasource>
+    <datasource caption="quality_summary" inline='true' name='federated.quality_summary' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption="quality_summary" name='textscan.quality_summary'>
+            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="quality_summary.csv" password='' server='' />
+          </named-connection>
+        </named-connections>
+        <relation connection='textscan.quality_summary' name="quality_summary.csv" table='[quality_summary#csv]' type='table'>
+          <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+            <column datatype='string' name="preset_id" ordinal='0' />
+            <column datatype='string' name="item" ordinal='1' />
+            <column datatype='integer' name="value" ordinal='2' />
+            <column datatype='string' name="unit" ordinal='3' />
+            <column datatype='string' name="note" ordinal='4' />
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled='yes' />
+      <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
+      <column datatype='string' name="[item]" role='dimension' type='nominal' />
+      <column datatype='integer' name="[value]" role='measure' type='quantitative' />
+      <column datatype='string' name="[unit]" role='dimension' type='nominal' />
+      <column datatype='string' name="[note]" role='dimension' type='nominal' />
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name="1 Volume and case mix">
+      <layout-options>
+        <title><formatted-text><run bold='true'>Recorded HPD HEAT/HOT WATER requests by creation month and channel (2024)</run></formatted-text></title>
+        <caption><formatted-text><run>Counts of recorded requests (not incidents or households). Cells 1–10 suppressed with complements.</run></formatted-text></caption>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='volume_composition' name='federated.volume_composition' />
+          </datasources>
+          <datasource-dependencies datasource='federated.volume_composition'>
+            <column datatype='string' name='[created_month]' role='dimension' type='nominal' />
+            <column datatype='string' name='[channel]' role='dimension' type='nominal' />
+            <column datatype='real' name='[n]' role='measure' type='quantitative' />
+            <column datatype='string' name='[preset_id]' role='dimension' type='nominal' />
+            <column-instance column='[created_month]' derivation='None' name='[none:created_month:nk]' pivot='key' type='nominal' />
+            <column-instance column='[channel]' derivation='None' name='[none:channel:nk]' pivot='key' type='nominal' />
+            <column-instance column='[n]' derivation='Sum' name='[sum:n:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[preset_id]' derivation='None' name='[none:preset_id:nk]' pivot='key' type='nominal' />
+          </datasource-dependencies>
+        <filter class='categorical' column='[federated.volume_composition].[none:preset_id:nk]'>
+          <groupfilter function='member' level='[none:preset_id:nk]' member='&quot;P1_ALL_2024&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+        </filter>
+          <slices>
+            <column>[federated.volume_composition].[none:preset_id:nk]</column>
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Bar' />
+            <encodings>
+              <color column='[federated.volume_composition].[none:channel:nk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.volume_composition].[none:created_month:nk]</rows>
+        <cols>[federated.volume_composition].[sum:n:qk]</cols>
+      </table>
+      <simple-id uuid='{00000000-0000-0000-0000-665268212323}' />
+    </worksheet>
+    <worksheet name="2 Survival curves">
+      <layout-options>
+        <title><formatted-text><run bold='true'>Kaplan–Meier: % not yet recorded closed, days 0–30</run></formatted-text></title>
+        <caption><formatted-text><run>Preset filter selects a complete precomputed cohort; risk counts at 0/7/14/30 are in the report table. Closure is an administrative marker, not verified repair.</run></formatted-text></caption>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='closure_curves' name='federated.closure_curves' />
+          </datasources>
+          <datasource-dependencies datasource='federated.closure_curves'>
+            <column datatype='real' name='[time_days]' role='dimension' type='quantitative' />
+            <column datatype='real' name='[pct_not_closed]' role='measure' type='quantitative' />
+            <column datatype='string' name='[group_id]' role='dimension' type='nominal' />
+            <column datatype='string' name='[preset_id]' role='dimension' type='nominal' />
+            <column datatype='string' name='[curve_type]' role='dimension' type='nominal' />
+            <column-instance column='[time_days]' derivation='None' name='[none:time_days:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[pct_not_closed]' derivation='Min' name='[min:pct_not_closed:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[group_id]' derivation='None' name='[none:group_id:nk]' pivot='key' type='nominal' />
+            <column-instance column='[preset_id]' derivation='None' name='[none:preset_id:nk]' pivot='key' type='nominal' />
+            <column-instance column='[curve_type]' derivation='None' name='[none:curve_type:nk]' pivot='key' type='nominal' />
+          </datasource-dependencies>
+        <filter class='categorical' column='[federated.closure_curves].[none:preset_id:nk]'>
+          <groupfilter function='member' level='[none:preset_id:nk]' member='&quot;P2_BOROUGH&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+        </filter>
+        <filter class='categorical' column='[federated.closure_curves].[none:curve_type:nk]'>
+          <groupfilter function='member' level='[none:curve_type:nk]' member='&quot;raw KM&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+        </filter>
+          <slices>
+            <column>[federated.closure_curves].[none:preset_id:nk]</column>
+            <column>[federated.closure_curves].[none:curve_type:nk]</column>
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Line' />
+            <encodings>
+              <color column='[federated.closure_curves].[none:group_id:nk]' />
+              <lod column='[federated.closure_curves].[none:curve_type:nk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.closure_curves].[min:pct_not_closed:qk]</rows>
+        <cols>[federated.closure_curves].[none:time_days:qk]</cols>
+      </table>
+      <simple-id uuid='{00000000-0000-0000-0000-108788968122}' />
+    </worksheet>
+    <worksheet name="3 Closure metrics">
+      <layout-options>
+        <title><formatted-text><run bold='true'>RMST30 by borough with 95% paired creation-week bootstrap interval</run></formatted-text></title>
+        <caption><formatted-text><run>Bar spans the interval; label is the point estimate. Change the metric filter to F7/F30 (percent).</run></formatted-text></caption>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='closure_metrics' name='federated.closure_metrics' />
+          </datasources>
+          <datasource-dependencies datasource='federated.closure_metrics'>
+            <column datatype='string' name='[group_id]' role='dimension' type='nominal' />
+            <column datatype='string' name='[metric]' role='dimension' type='nominal' />
+            <column datatype='string' name='[method_variant]' role='dimension' type='nominal' />
+            <column datatype='string' name='[preset_id]' role='dimension' type='nominal' />
+            <column datatype='real' name='[lo]' role='measure' type='quantitative' />
+            <column datatype='real' name='[estimate]' role='measure' type='quantitative' />
+            <column caption='Calculation_ci_width' datatype='real' name='[Calculation_ci_width]' role='measure' type='quantitative' />
+            <column-instance column='[group_id]' derivation='None' name='[none:group_id:nk]' pivot='key' type='nominal' />
+            <column-instance column='[metric]' derivation='None' name='[none:metric:nk]' pivot='key' type='nominal' />
+            <column-instance column='[method_variant]' derivation='None' name='[none:method_variant:nk]' pivot='key' type='nominal' />
+            <column-instance column='[preset_id]' derivation='None' name='[none:preset_id:nk]' pivot='key' type='nominal' />
+            <column-instance column='[lo]' derivation='Min' name='[min:lo:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[estimate]' derivation='Min' name='[min:estimate:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[Calculation_ci_width]' derivation='User' name='[usr:Calculation_ci_width:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+        <filter class='categorical' column='[federated.closure_metrics].[none:preset_id:nk]'>
+          <groupfilter function='member' level='[none:preset_id:nk]' member='&quot;P2_BOROUGH&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+        </filter>
+        <filter class='categorical' column='[federated.closure_metrics].[none:metric:nk]'>
+          <groupfilter function='member' level='[none:metric:nk]' member='&quot;RMST30&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+        </filter>
+        <filter class='categorical' column='[federated.closure_metrics].[none:method_variant:nk]'>
+          <groupfilter function='member' level='[none:method_variant:nk]' member='&quot;KM (mature cohort)&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+        </filter>
+          <slices>
+            <column>[federated.closure_metrics].[none:preset_id:nk]</column>
+            <column>[federated.closure_metrics].[none:metric:nk]</column>
+            <column>[federated.closure_metrics].[none:method_variant:nk]</column>
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='GanttBar' />
+            <encodings>
+              <size column='[federated.closure_metrics].[usr:Calculation_ci_width:qk]' />
+              <text column='[federated.closure_metrics].[min:estimate:qk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.closure_metrics].[none:group_id:nk]</rows>
+        <cols>[federated.closure_metrics].[min:lo:qk]</cols>
+      </table>
+      <simple-id uuid='{00000000-0000-0000-0000-047247753763}' />
+    </worksheet>
+    <worksheet name="4 Raw vs standardized">
+      <layout-options>
+        <title><formatted-text><run bold='true'>Primary contrasts: raw vs case-mix-standardized RMST30 difference (days)</run></formatted-text></title>
+        <caption><formatted-text><run>Fixed pooled reference weights; 97.5% Bonferroni intervals are in the technical report. Adjusted observational associations, not causal effects.</run></formatted-text></caption>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='comparison_metrics' name='federated.comparison_metrics' />
+          </datasources>
+          <datasource-dependencies datasource='federated.comparison_metrics'>
+            <column datatype='string' name='[contrast_label]' role='dimension' type='nominal' />
+            <column datatype='string' name='[raw_or_standardized]' role='dimension' type='nominal' />
+            <column datatype='string' name='[metric]' role='dimension' type='nominal' />
+            <column datatype='real' name='[ci95_lo]' role='measure' type='quantitative' />
+            <column datatype='real' name='[difference]' role='measure' type='quantitative' />
+            <column caption='Calculation_cmp_width' datatype='real' name='[Calculation_cmp_width]' role='measure' type='quantitative' />
+            <column-instance column='[contrast_label]' derivation='None' name='[none:contrast_label:nk]' pivot='key' type='nominal' />
+            <column-instance column='[raw_or_standardized]' derivation='None' name='[none:raw_or_standardized:nk]' pivot='key' type='nominal' />
+            <column-instance column='[metric]' derivation='None' name='[none:metric:nk]' pivot='key' type='nominal' />
+            <column-instance column='[ci95_lo]' derivation='Min' name='[min:ci95_lo:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[difference]' derivation='Min' name='[min:difference:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[Calculation_cmp_width]' derivation='User' name='[usr:Calculation_cmp_width:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+        <filter class='categorical' column='[federated.comparison_metrics].[none:metric:nk]'>
+          <groupfilter function='member' level='[none:metric:nk]' member='&quot;RMST30&quot;' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+        </filter>
+          <slices>
+            <column>[federated.comparison_metrics].[none:metric:nk]</column>
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='GanttBar' />
+            <encodings>
+              <size column='[federated.comparison_metrics].[usr:Calculation_cmp_width:qk]' />
+              <color column='[federated.comparison_metrics].[none:raw_or_standardized:nk]' />
+              <text column='[federated.comparison_metrics].[min:difference:qk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>([federated.comparison_metrics].[none:contrast_label:nk] / [federated.comparison_metrics].[none:raw_or_standardized:nk])</rows>
+        <cols>[federated.comparison_metrics].[min:ci95_lo:qk]</cols>
+      </table>
+      <simple-id uuid='{00000000-0000-0000-0000-270348649207}' />
+    </worksheet>
+    <worksheet name="5 Rates and quality">
+      <layout-options>
+        <title><formatted-text><run bold='true'>Recorded requests per 1,000 ACS 2020–2024 residents, by borough</run></formatted-text></title>
+        <caption><formatted-text><run>One row per borough (SUM over one row). All five county MOEs are controlled estimates: no MOE band. Rates measure reporting, not need.</run></formatted-text></caption>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='borough_rates_quality' name='federated.borough_rates_quality' />
+          </datasources>
+          <datasource-dependencies datasource='federated.borough_rates_quality'>
+            <column datatype='string' name='[borough]' role='dimension' type='nominal' />
+            <column datatype='real' name='[rate_per_1000]' role='measure' type='quantitative' />
+            <column-instance column='[borough]' derivation='None' name='[none:borough:nk]' pivot='key' type='nominal' />
+            <column-instance column='[rate_per_1000]' derivation='Sum' name='[sum:rate_per_1000:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+
+          <slices>
+
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Bar' />
+            <encodings>
+
+            </encodings>
+          </pane>
+        </panes>
+        <rows>[federated.borough_rates_quality].[none:borough:nk]</rows>
+        <cols>[federated.borough_rates_quality].[sum:rate_per_1000:qk]</cols>
+      </table>
+      <simple-id uuid='{00000000-0000-0000-0000-272473581607}' />
+    </worksheet>
+    <worksheet name="5b Data quality">
+      <layout-options>
+        <title><formatted-text><run bold='true'>Data quality and exclusions</run></formatted-text></title>
+        <caption><formatted-text><run>Unknowns and quarantines stay visible; nothing is zero-filled.</run></formatted-text></caption>
+      </layout-options>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='quality_summary' name='federated.quality_summary' />
+          </datasources>
+          <datasource-dependencies datasource='federated.quality_summary'>
+            <column datatype='string' name='[item]' role='dimension' type='nominal' />
+            <column datatype='string' name='[unit]' role='dimension' type='nominal' />
+            <column datatype='real' name='[value]' role='measure' type='quantitative' />
+            <column-instance column='[item]' derivation='None' name='[none:item:nk]' pivot='key' type='nominal' />
+            <column-instance column='[unit]' derivation='None' name='[none:unit:nk]' pivot='key' type='nominal' />
+            <column-instance column='[value]' derivation='Sum' name='[sum:value:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+
+          <slices>
+
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Text' />
+            <encodings>
+              <text column='[federated.quality_summary].[sum:value:qk]' />
+            </encodings>
+          </pane>
+        </panes>
+        <rows>([federated.quality_summary].[none:item:nk] / [federated.quality_summary].[none:unit:nk])</rows>
+        <cols></cols>
+      </table>
+      <simple-id uuid='{00000000-0000-0000-0000-703357955440}' />
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name='CivicLens dashboard'>
+      <style />
+      <size maxheight='1300' maxwidth='1600' minheight='1300' minwidth='1600' sizing-mode='fixed' />
+      <zones>
+        <zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>
+          <zone h='7000' id='2' type-v2='text' w='100000' x='0' y='0'>
+            <formatted-text><run bold='true' fontsize='14'>CivicLens: recorded HPD heat/hot water request processing, 2024 — a retrospective snapshot study; closure is an administrative event. Snapshot heat2024_20261010T163633Z, cutoff 2026-10-09 NY, SAP-v1.0.</run></formatted-text>
+          </zone>
+          <zone h='30000' id='3' name="1 Volume and case mix" w='50000' x='0' y='7000' />
+          <zone h='30000' id='4' name="2 Survival curves" w='50000' x='50000' y='7000' />
+          <zone h='30000' id='5' name="3 Closure metrics" w='50000' x='0' y='37000' />
+          <zone h='30000' id='6' name="4 Raw vs standardized" w='50000' x='50000' y='37000' />
+          <zone h='33000' id='7' name="5 Rates and quality" w='60000' x='0' y='67000' />
+          <zone h='33000' id='8' name="5b Data quality" w='40000' x='60000' y='67000' />
+        </zone>
+      </zones>
+    </dashboard>
+  </dashboards>
+  <windows source-height='30'>
+    <window class='worksheet' name="1 Volume and case mix">
+      <cards>
+        <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
+        <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
+      </cards>
+    </window>
+    <window class='worksheet' name="2 Survival curves">
+      <cards>
+        <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
+        <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
+      </cards>
+    </window>
+    <window class='worksheet' name="3 Closure metrics">
+      <cards>
+        <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
+        <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
+      </cards>
+    </window>
+    <window class='worksheet' name="4 Raw vs standardized">
+      <cards>
+        <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
+        <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
+      </cards>
+    </window>
+    <window class='worksheet' name="5 Rates and quality">
+      <cards>
+        <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
+        <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
+      </cards>
+    </window>
+    <window class='worksheet' name="5b Data quality">
+      <cards>
+        <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
+        <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
+      </cards>
+    </window>
+    <window class='dashboard' maximized='true' name='CivicLens dashboard'>
+      <viewpoints />
+      <active id='-1' />
+    </window>
+  </windows>
+</workbook>

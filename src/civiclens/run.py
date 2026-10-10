@@ -142,6 +142,7 @@ def main(argv=None):
     a.add_argument("--workers", type=int, default=4)
     a.add_argument("--limit-partitions", type=int, default=None)
     a.add_argument("--cutoff-file", default=None)
+    sub.add_parser("engineering")
     args = p.parse_args(argv)
     if args.stage == "smoke":
         from civiclens.smoke import run_smoke
@@ -150,6 +151,47 @@ def main(argv=None):
         stage_revalidate(args)
     elif args.stage == "acquire":
         stage_acquire(args)
+    elif args.stage == "engineering":
+        stage_engineering(args)
+
+
+
+def stage_engineering(args) -> dict:
+    """M6: measured local Spark workload + DuckDB twin + parity + snapshot revision comparison."""
+    import platform
+    from civiclens.cohorts import make_runner, spec_main
+    from civiclens.config import DATA_PROCESSED
+    from civiclens.quality import load_manifest, source_pages_dir
+    from civiclens.spark_pipeline import parity, revision_comparison, run_duckdb_twin, run_spark_job
+    snap = sorted(p.name for p in (PRIVATE / "manifests").iterdir() if p.name.startswith("all311_2024_"))[-1]
+    heat = sorted(p.name for p in (PRIVATE / "manifests").iterdir() if p.name.startswith("heat2024_"))[-1]
+    spec = spec_main(heat)
+    spec.snapshot_id = snap
+    base = DATA_PROCESSED / snap
+    man = load_manifest(snap)
+    sp = json.loads((source_pages_dir(snap) / "_SUCCESS.json").read_text())
+    ev = {"snapshot_id": snap, "machine": {"platform": platform.platform(), "cpu": "Apple M1 Pro (10 cores)",
+                                           "ram_gb": 32},
+          "input": {"rows": man["rows_acquired"], "partitions": man["partitions_total"],
+                    "raw_json_bytes": man["raw_bytes"], "raw_gz_bytes": man["file_bytes"],
+                    "source_pages_parquet_files": sp["files"], "source_pages_parquet_bytes": sp["bytes"]}}
+    ev["spark"] = run_spark_job(snap, base / "spark", spec.cutoff_local, spec.cutoff_utc_ms)
+    ev["duckdb"] = run_duckdb_twin(snap, base / "duckdb", spec)
+    ev["parity"] = parity(base / "spark", base / "duckdb", source_pages_dir(snap))
+    hr = make_runner(spec_main(heat))
+    hr.run_file("02_canonicalize.sql")
+    hp = DATA_PROCESSED / heat / "requests_snapshot.parquet"
+    hr.con.execute(f"COPY requests_snapshot TO '{hp}' (FORMAT PARQUET)")
+    ev["revision_comparison_heat2024_subset"] = revision_comparison(base / "spark" / "requests_snapshot", hp)
+    ev["revision_comparison_note"] = ("Observed differences between two ordered extractions ~3 minutes apart "
+                                      "(heat2024 vs all311 HEAT subset); not a reconstructed status history.")
+    (PRIVATE / "engineering_evidence.json").write_text(json.dumps(ev, indent=1, default=str))
+    _log_stage("engineering", {"snapshot_id": snap, "all_identical": ev["parity"]["all_identical"]})
+    print(json.dumps({k: ev[k] for k in ["input", "parity", "revision_comparison_heat2024_subset"]}, indent=1, default=str))
+    print(json.dumps({k: ev["spark"][k] for k in ["spark_startup_s", "ingest", "transform_write_s", "outputs",
+                                                   "occurrence_identity", "total_s", "children_max_rss_mb"]}, indent=1))
+    print(json.dumps(ev["duckdb"], indent=1, default=str))
+    return ev
 
 
 if __name__ == "__main__":

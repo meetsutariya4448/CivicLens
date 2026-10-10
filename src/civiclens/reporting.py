@@ -315,7 +315,8 @@ def privacy_scan(paths: list[Path], min_cell: int | None = None) -> dict:
             text = df.astype(str).to_csv(index=False)
         else:
             text = p.read_text(errors="ignore")
-        if TS_RE.search(text) and p.suffix == ".csv" and "manifest" not in p.name:
+        if TS_RE.search(text) and p.suffix == ".csv" and not any(k in p.name for k in ("manifest", "acquisition_summary")):
+            # acquisition_summary holds extraction-run times (provenance), not request timestamps
             issues.append({"file": p.name, "issue": "exact source-format timestamp present"})
         for pat in ("AKIA", "aws_secret", "dapi", "key=", "X-App-Token"):
             if pat in text:
@@ -324,3 +325,144 @@ def privacy_scan(paths: list[Path], min_cell: int | None = None) -> dict:
         if p.suffix == ".csv" and keys and "unique_key" in text:
             issues.append({"file": p.name, "issue": "possible request keys"})
     return {"files_scanned": len(paths), "issues": issues, "pass": not issues}
+
+
+# --- Tableau aggregate exports (doc 08 grains) ----------------------------------------------
+DASH = PROJECT_ROOT / "dashboard"
+PRESETS = [
+    {"preset_id": "P1_ALL_2024", "label": "All eligible HPD HEAT/HOT WATER 2024", "comparison_axis": "ALL"},
+    {"preset_id": "P2_BOROUGH", "label": "Borough comparison (Bronx − Brooklyn primary)", "comparison_axis": "borough"},
+    {"preset_id": "P3_CHANNEL", "label": "Channel comparison (Phone − Online primary)", "comparison_axis": "channel"},
+    {"preset_id": "P4_RECENT60", "label": "Recent 60-day censoring diagnostic (separate cohort)", "comparison_axis": "ALL"},
+]
+
+
+def build_tableau_exports() -> dict:
+    t = lambda n: pd.read_csv(TABLES / f"{n}.csv")  # noqa: E731
+    cfg = load_config()
+    out = DASH / "data"
+    out.mkdir(parents=True, exist_ok=True)
+    acq = t("acquisition_summary").set_index("cohort")
+    aid = cfg["analysis_id"]
+    man = []
+    for p in PRESETS:
+        cohort = "recent" if p["preset_id"] == "P4_RECENT60" else "main"
+        man.append({"analysis_id": aid + ("_recent60" if cohort == "recent" else ""), **p,
+                    "snapshot_id": acq.loc[cohort, "snapshot_id"], "cutoff_ny_local": acq.loc[cohort, "cutoff_ny_local"],
+                    "family": "HPD HEAT/HOT WATER", "sap_version": cfg["analysis_plan_version"],
+                    "weighting": "pooled supported-cell counts, frozen" if p["comparison_axis"] != "ALL" else "n/a",
+                    "uncertainty": ("Greenwood IID only (<20 week clusters)" if cohort == "recent" else
+                                    "paired creation-week bootstrap, 5,000 draws, seed 2027"),
+                    "event_definition": "available recorded closure timestamp (administrative, not verified repair)"})
+    pd.DataFrame(man).to_csv(out / "reporting_manifest.csv", index=False)
+    # volume composition (already suppressed)
+    vc = t("volume_composition").assign(analysis_id=aid, preset_id="P1_ALL_2024")
+    vc.to_csv(out / "volume_composition.csv", index=False)
+    # curves: raw (hourly) for presets 1-3, standardized for 2-3, recent for 4
+    cur = t("km_curves")
+    rows = []
+    for preset, axis in [("P1_ALL_2024", "ALL"), ("P2_BOROUGH", "borough"), ("P3_CHANNEL", "channel")]:
+        c = cur[cur.axis == axis].assign(preset_id=preset, curve_type="raw KM", comparison_axis=axis)
+        rows.append(c)
+    st = t("standardized_curves")
+    for preset, cid in [("P2_BOROUGH", "borough_bronx_minus_brooklyn"), ("P3_CHANNEL", "channel_phone_minus_online")]:
+        s = st[st.comparison_id == cid].assign(preset_id=preset, curve_type="standardized (fixed reference mix)",
+                                               comparison_axis=cid.split("_")[0], survival_lo=np.nan,
+                                               survival_hi=np.nan, n_at_risk=np.nan)
+        rows.append(s.drop(columns=["comparison_id", "curve"]))
+    rc = t("recent_cohort_curve").assign(preset_id="P4_RECENT60", curve_type="raw KM (immature cohort)",
+                                         comparison_axis="ALL", axis="ALL")
+    rows.append(rc)
+    curves = pd.concat(rows, ignore_index=True)
+    curves["pct_not_closed"] = 100 * curves["survival"]
+    curves["pct_not_closed_lo"] = 100 * curves["survival_lo"]
+    curves["pct_not_closed_hi"] = 100 * curves["survival_hi"]
+    curves["analysis_id"] = aid
+    curves = curves[["analysis_id", "preset_id", "comparison_axis", "group_id", "curve_type", "time_days",
+                     "survival", "survival_lo", "survival_hi", "pct_not_closed", "pct_not_closed_lo",
+                     "pct_not_closed_hi", "n_at_risk"]]
+    curves.to_csv(out / "closure_curves.csv", index=False)
+    # metrics (long): one row per preset × group × metric × method
+    g = t("group_metrics")
+    mrows = []
+    for _, r in g.iterrows():
+        preset = {"ALL": "P1_ALL_2024", "borough": "P2_BOROUGH", "channel": "P3_CHANNEL"}[r.axis]
+        for m, unit, sc in [("F7", "% closed by day 7", 100), ("F30", "% closed by day 30", 100),
+                            ("RMST30", "days", 1)]:
+            mrows.append({"analysis_id": aid, "preset_id": preset, "comparison_axis": r.axis, "group_id": r.group_id,
+                          "metric": m, "unit": unit, "method_variant": "KM (mature cohort)",
+                          "estimate": r[m] * sc, "lo": r[f"{m}_week_boot_lo"] * sc, "hi": r[f"{m}_week_boot_hi"] * sc,
+                          "interval": "95% paired week bootstrap (pointwise)", "n": r.n,
+                          "creation_weeks": r.creation_weeks, "status": "ok"})
+        mrows.append({"analysis_id": aid, "preset_id": preset, "comparison_axis": r.axis, "group_id": r.group_id,
+                      "metric": "CLOSED_ONLY_MEAN_CAP30", "unit": "days", "method_variant": "naive closed-only comparator",
+                      "estimate": r.closed_only_mean_capped_h, "lo": np.nan, "hi": np.nan,
+                      "interval": "none (different estimand)", "n": r.events_total, "creation_weeks": r.creation_weeks,
+                      "status": "comparator only"})
+    rcm = t("recent_cohort_metrics").query("axis == 'ALL'").iloc[0]
+    for m, est, lo, hi, st_ in [("F7", rcm.F7_km, rcm.F7_greenwood_lo, rcm.F7_greenwood_hi, rcm.F7_status),
+                                ("F30", rcm.F30_km, rcm.F30_greenwood_lo, rcm.F30_greenwood_hi, rcm.F30_status)]:
+        mrows.append({"analysis_id": aid + "_recent60", "preset_id": "P4_RECENT60", "comparison_axis": "ALL",
+                      "group_id": "ALL", "metric": m, "unit": f"% closed by day {m[1:]}", "method_variant": "KM (censored)",
+                      "estimate": 100 * est, "lo": 100 * lo, "hi": 100 * hi, "interval": "95% Greenwood log-log (IID reference)",
+                      "n": rcm.n, "creation_weeks": rcm.creation_weeks, "status": st_})
+        mrows.append({"analysis_id": aid + "_recent60", "preset_id": "P4_RECENT60", "comparison_axis": "ALL",
+                      "group_id": "ALL", "metric": m, "unit": f"% closed by day {m[1:]}",
+                      "method_variant": "naive: all requests in denominator",
+                      "estimate": 100 * rcm[f"{m}_naive_all_denominator"], "lo": np.nan, "hi": np.nan,
+                      "interval": "none (biased by censoring)", "n": rcm.n, "creation_weeks": rcm.creation_weeks,
+                      "status": "comparator only"})
+    pd.DataFrame(mrows).to_csv(out / "closure_metrics.csv", index=False)
+    # comparisons
+    c = t("comparison_metrics")
+    cov = t("comparison_coverage")
+    crow = []
+    for _, r in c[c.group == "diff"].iterrows():
+        sc = 1 if r.metric == "RMST30" else 100
+        cv = cov[cov.comparison_id == r.comparison_id].set_index("group_id")["coverage"]
+        crow.append({"analysis_id": aid, "preset_id": "P2_BOROUGH" if r.comparison_id.startswith("borough") else "P3_CHANNEL",
+                     "contrast_id": r.comparison_id,
+                     "contrast_label": "Bronx − Brooklyn" if r.comparison_id.startswith("borough") else "Phone − Online",
+                     "metric": r.metric, "unit": "days" if r.metric == "RMST30" else "percentage points",
+                     "raw_or_standardized": r.estimate_type, "primary": bool(r.primary_contrast),
+                     "difference": r.estimate * sc, "ci95_lo": r.final95_lo * sc, "ci95_hi": r.final95_hi * sc,
+                     "bonf975_lo": (r.bonf975_lo * sc) if r.primary_contrast else np.nan,
+                     "bonf975_hi": (r.bonf975_hi * sc) if r.primary_contrast else np.nan,
+                     "block4_lo": (r.block4_95_lo * sc) if pd.notna(r.block4_95_lo) else np.nan,
+                     "block4_hi": (r.block4_95_hi * sc) if pd.notna(r.block4_95_hi) else np.nan,
+                     "block4_status": r.block4_95_status,
+                     "coverage_group_a": cv.iloc[0] if r.estimate_type == "standardized" else 1.0,
+                     "coverage_group_b": cv.iloc[1] if r.estimate_type == "standardized" else 1.0,
+                     "weighting_id": "frozen pooled supported-cell weights (SAP-v1.0 addendum)" if r.estimate_type == "standardized" else "own group mix"})
+    pd.DataFrame(crow).to_csv(out / "comparison_metrics.csv", index=False)
+    # rates + quality
+    br = t("borough_rates")
+    a = br[br.channel == "ALL"].copy()
+    for ch in ("ONLINE", "PHONE", "MOBILE"):
+        s = br[br.channel == ch].set_index("borough")
+        a[f"rate_{ch.lower()}"] = a.borough.map(s["rate_per_1000"])
+        a[f"share_{ch.lower()}"] = a.borough.map(s["channel_share_within_borough"])
+    gm = t("group_metrics").query("axis == 'borough'").set_index("group_id")
+    a["n_duration_eligible"] = a.borough.map(gm["n"])
+    a["analysis_id"], a["preset_id"] = aid, "P1_ALL_2024"
+    a = a[["analysis_id", "preset_id", "borough", "geoid", "county", "n_requests", "n_duration_eligible", "population",
+           "acs_vintage", "moe_raw", "moe_sensitivity_status", "rate_per_1000", "rate_online", "rate_phone",
+           "rate_mobile", "share_online", "share_phone", "share_mobile"]]
+    a.to_csv(out / "borough_rates_quality.csv", index=False)
+    flow = t("exclusion_flow")
+    dst = int(flow[flow.step.str.contains("dst")].n.sum())
+    elig = int(flow[flow.step_order == 100].n.iloc[0])
+    q = pd.DataFrame([
+        {"preset_id": "P1_ALL_2024", "item": "Acquired occurrences", "value": 264750, "unit": "requests", "note": "366/366 day partitions stable"},
+        {"preset_id": "P1_ALL_2024", "item": "Duplicate or conflicting IDs", "value": 0, "unit": "requests", "note": "full-cohort audit"},
+        {"preset_id": "P1_ALL_2024", "item": "Quarantined: DST-ambiguous creation", "value": dst, "unit": "requests", "note": "2024-11-03 01:00-01:59"},
+        {"preset_id": "P1_ALL_2024", "item": "Currently Open (censored at cutoff)", "value": 2967, "unit": "requests", "note": "not dropped"},
+        {"preset_id": "P1_ALL_2024", "item": "Duration-eligible", "value": elig, "unit": "requests", "note": ""},
+        {"preset_id": "P1_ALL_2024", "item": "Unknown borough", "value": 0, "unit": "requests", "note": "kept as separate count"},
+        {"preset_id": "P1_ALL_2024", "item": "Zero-request days in source", "value": 5, "unit": "days", "note": "Apr 11-14, Jul 13 2024"}])
+    q.to_csv(out / "quality_summary.csv", index=False)
+    rt = t("risk_table").assign(analysis_id=aid)
+    rt["preset_id"] = rt.axis.map({"ALL": "P1_ALL_2024", "borough": "P2_BOROUGH", "channel": "P3_CHANNEL"})
+    rt.to_csv(out / "risk_table.csv", index=False)
+    files = sorted(out.glob("*.csv"))
+    return {f.name: len(pd.read_csv(f)) for f in files}
