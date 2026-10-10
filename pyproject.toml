@@ -20,6 +20,7 @@ dependencies = [
     "pyyaml>=6.0,<7",
     "requests>=2.32,<3",
     "tzdata>=2025.2",
+    "tableauhyperapi==0.0.26479",  # local aggregate extracts required by Tableau Public
 ]
 
 [project.optional-dependencies]

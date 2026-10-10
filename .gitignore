@@ -23,3 +23,6 @@ census_key*
 # Build outputs
 dist/
 build/
+# Tableau lock/recovery files
+.~*.twbr
+*.twbr

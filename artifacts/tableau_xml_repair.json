@@ -1,0 +1,21 @@
+{
+  "reported_errors": [
+    "D2E8DA72",
+    "2805CF18"
+  ],
+  "removed_unsupported_ids": 6,
+  "omitted_empty_slices": 2,
+  "dashboard_sheet_viewpoints": 6,
+  "worksheet_windows_with_viewpoints": 6,
+  "chart_and_data_semantics_unchanged_except_schema_repairs": true,
+  "generator_matches_file": true,
+  "regression_tests_passed": 3,
+  "aggregate_grain_checks": {
+    "curves_one_row_per_group_time": true,
+    "metrics_one_row_per_group": true,
+    "comparisons_one_row_per_contrast_type": true,
+    "rates_one_row_per_borough": true,
+    "volume_rows_disjoint": true
+  },
+  "tableau_application_open": "pending user retry"
+}

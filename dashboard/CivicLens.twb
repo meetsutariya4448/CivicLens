@@ -34,6 +34,11 @@
       <column datatype='boolean' name="[suppressed]" role='dimension' type='nominal' />
       <column datatype='string' name="[analysis_id]" role='dimension' type='nominal' />
       <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
+      <extract count='-1' enabled='true' units='records'>
+        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/volume_composition.hyper" schema='Extract' tablename='Extract'>
+          <relation name="volume_composition.csv" table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
     </datasource>
     <datasource caption="closure_curves" inline='true' name='federated.closure_curves' version='18.1'>
       <connection class='federated'>
@@ -74,6 +79,11 @@
       <column datatype='real' name="[pct_not_closed_lo]" role='measure' type='quantitative' />
       <column datatype='real' name="[pct_not_closed_hi]" role='measure' type='quantitative' />
       <column datatype='real' name="[n_at_risk]" role='measure' type='quantitative' />
+      <extract count='-1' enabled='true' units='records'>
+        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/closure_curves.hyper" schema='Extract' tablename='Extract'>
+          <relation name="closure_curves.csv" table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
     </datasource>
     <datasource caption="closure_metrics" inline='true' name='federated.closure_metrics' version='18.1'>
       <connection class='federated'>
@@ -119,6 +129,11 @@
       <column caption="interval width" datatype='real' name='[Calculation_ci_width]' role='measure' type='quantitative'>
         <calculation class='tableau' formula="MIN([hi]) - MIN([lo])" />
       </column>
+      <extract count='-1' enabled='true' units='records'>
+        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/closure_metrics.hyper" schema='Extract' tablename='Extract'>
+          <relation name="closure_metrics.csv" table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
     </datasource>
     <datasource caption="comparison_metrics" inline='true' name='federated.comparison_metrics' version='18.1'>
       <connection class='federated'>
@@ -178,6 +193,11 @@
       <column caption="95% interval width" datatype='real' name='[Calculation_cmp_width]' role='measure' type='quantitative'>
         <calculation class='tableau' formula="MIN([ci95_hi]) - MIN([ci95_lo])" />
       </column>
+      <extract count='-1' enabled='true' units='records'>
+        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/comparison_metrics.hyper" schema='Extract' tablename='Extract'>
+          <relation name="comparison_metrics.csv" table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
     </datasource>
     <datasource caption="borough_rates_quality" inline='true' name='federated.borough_rates_quality' version='18.1'>
       <connection class='federated'>
@@ -228,6 +248,11 @@
       <column datatype='real' name="[share_online]" role='measure' type='quantitative' />
       <column datatype='real' name="[share_phone]" role='measure' type='quantitative' />
       <column datatype='real' name="[share_mobile]" role='measure' type='quantitative' />
+      <extract count='-1' enabled='true' units='records'>
+        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/borough_rates_quality.hyper" schema='Extract' tablename='Extract'>
+          <relation name="borough_rates_quality.csv" table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
     </datasource>
     <datasource caption="quality_summary" inline='true' name='federated.quality_summary' version='18.1'>
       <connection class='federated'>
@@ -252,6 +277,11 @@
       <column datatype='integer' name="[value]" role='measure' type='quantitative' />
       <column datatype='string' name="[unit]" role='dimension' type='nominal' />
       <column datatype='string' name="[note]" role='dimension' type='nominal' />
+      <extract count='-1' enabled='true' units='records'>
+        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/quality_summary.hyper" schema='Extract' tablename='Extract'>
+          <relation name="quality_summary.csv" table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
     </datasource>
   </datasources>
   <worksheets>
@@ -298,7 +328,7 @@
         <rows>[federated.volume_composition].[none:created_month:nk]</rows>
         <cols>[federated.volume_composition].[sum:n:qk]</cols>
       </table>
-      <simple-id uuid='{AE27A79A-99BE-6C3C-5214-D4A77D72AB41}' />
+      <!-- Base 18.1 worksheet schema has no unqualified simple-id element. -->
     </worksheet>
     <worksheet name="2 Survival curves">
       <layout-options>
@@ -350,7 +380,7 @@
         <rows>[federated.closure_curves].[min:pct_not_closed:qk]</rows>
         <cols>[federated.closure_curves].[none:time_days:qk]</cols>
       </table>
-      <simple-id uuid='{5F807E50-23EE-04BF-9EA7-CA5B268BD844}' />
+      <!-- Base 18.1 worksheet schema has no unqualified simple-id element. -->
     </worksheet>
     <worksheet name="3 Closure metrics">
       <layout-options>
@@ -410,7 +440,7 @@
         <rows>[federated.closure_metrics].[none:group_id:nk]</rows>
         <cols>[federated.closure_metrics].[min:lo:qk]</cols>
       </table>
-      <simple-id uuid='{FC2AF464-E60C-A89B-2450-6A02AE06320F}' />
+      <!-- Base 18.1 worksheet schema has no unqualified simple-id element. -->
     </worksheet>
     <worksheet name="4 Raw vs standardized">
       <layout-options>
@@ -461,7 +491,7 @@
         <rows>([federated.comparison_metrics].[none:contrast_label:nk] / [federated.comparison_metrics].[none:raw_or_standardized:nk])</rows>
         <cols>[federated.comparison_metrics].[min:ci95_lo:qk]</cols>
       </table>
-      <simple-id uuid='{434F7D99-86A7-49D8-ACD2-F9BE4E973EEB}' />
+      <!-- Base 18.1 worksheet schema has no unqualified simple-id element. -->
     </worksheet>
     <worksheet name="5 Rates and quality">
       <layout-options>
@@ -480,9 +510,7 @@
             <column-instance column='[rate_per_1000]' derivation='Sum' name='[sum:rate_per_1000:qk]' pivot='key' type='quantitative' />
           </datasource-dependencies>
 
-          <slices>
 
-          </slices>
           <aggregation value='true' />
         </view>
         <style />
@@ -500,7 +528,7 @@
         <rows>[federated.borough_rates_quality].[none:borough:nk]</rows>
         <cols>[federated.borough_rates_quality].[sum:rate_per_1000:qk]</cols>
       </table>
-      <simple-id uuid='{B7D729BA-B5C5-8606-2A06-876D69D9D729}' />
+      <!-- Base 18.1 worksheet schema has no unqualified simple-id element. -->
     </worksheet>
     <worksheet name="5b Data quality">
       <layout-options>
@@ -521,9 +549,7 @@
             <column-instance column='[value]' derivation='Sum' name='[sum:value:qk]' pivot='key' type='quantitative' />
           </datasource-dependencies>
 
-          <slices>
 
-          </slices>
           <aggregation value='true' />
         </view>
         <style />
@@ -541,7 +567,7 @@
         <rows>([federated.quality_summary].[none:item:nk] / [federated.quality_summary].[none:unit:nk])</rows>
         <cols></cols>
       </table>
-      <simple-id uuid='{D9B0FF01-7C52-A034-C2EB-82C5037C52E1}' />
+      <!-- Base 18.1 worksheet schema has no unqualified simple-id element. -->
     </worksheet>
   </worksheets>
   <dashboards>
@@ -569,39 +595,52 @@
         <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
         <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
       </cards>
+      <viewpoint><zoom type='entire-view' /></viewpoint>
     </window>
     <window class='worksheet' name="2 Survival curves">
       <cards>
         <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
         <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
       </cards>
+      <viewpoint><zoom type='entire-view' /></viewpoint>
     </window>
     <window class='worksheet' name="3 Closure metrics">
       <cards>
         <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
         <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
       </cards>
+      <viewpoint><zoom type='entire-view' /></viewpoint>
     </window>
     <window class='worksheet' name="4 Raw vs standardized">
       <cards>
         <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
         <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
       </cards>
+      <viewpoint><zoom type='entire-view' /></viewpoint>
     </window>
     <window class='worksheet' name="5 Rates and quality">
       <cards>
         <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
         <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
       </cards>
+      <viewpoint><zoom type='entire-view' /></viewpoint>
     </window>
     <window class='worksheet' name="5b Data quality">
       <cards>
         <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
         <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
       </cards>
+      <viewpoint><zoom type='entire-view' /></viewpoint>
     </window>
     <window class='dashboard' maximized='true' name='CivicLens dashboard'>
-      <viewpoints />
+      <viewpoints>
+        <viewpoint name="1 Volume and case mix"><zoom type='entire-view' /></viewpoint>
+        <viewpoint name="2 Survival curves"><zoom type='entire-view' /></viewpoint>
+        <viewpoint name="3 Closure metrics"><zoom type='entire-view' /></viewpoint>
+        <viewpoint name="4 Raw vs standardized"><zoom type='entire-view' /></viewpoint>
+        <viewpoint name="5 Rates and quality"><zoom type='entire-view' /></viewpoint>
+        <viewpoint name="5b Data quality"><zoom type='entire-view' /></viewpoint>
+      </viewpoints>
       <active id='-1' />
     </window>
   </windows>

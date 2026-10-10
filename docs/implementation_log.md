@@ -25,3 +25,57 @@ Chronological record of what was executed, what failed and how it was repaired. 
 | 17:05 | Outcome-blind addendum frozen | Support/coverage computed from counts/weeks only; both primary contrasts → standardize. Committed before survival estimators were run on real data. |
 | 19:36 | Clean reproduction attempt #1 (fresh clone + new venv from lock) | **FAIL**: `OutOfMemoryError: Java heap space` in the engineering stage. Cause: the combined `all` stage started the Spark JVM for the smoke test with the default 1 GB heap; a later session's `spark.driver.memory=12g` was silently ignored. Repair: Spark stages run in fresh subprocesses; `get_spark` now raises if the live JVM's driver memory differs from the configured value. |
 | 19:55 | Clean reproduction comparison #1 | Found (a) nondeterministic row order in exported aggregates (parallel GROUP BY) → all exports now `ORDER BY ALL`; (b) workbook sheet ids used Python's randomized `hash()` → SHA-256-derived ids; (c) **real bug**: dashboard `coverage_group_a/b` were read by row position from an unordered table, so groups could be swapped → explicit group labels. |
+
+## Tableau opening repair (user-reported D2E8DA72)
+
+Tableau Public 2026.2.3 rejected the generated workbook's six bare worksheet
+`simple-id` elements and two empty `slices` elements. The generator and workbook
+now omit the unsupported identifiers and omit `slices` on unfiltered sheets
+(the reported schema requires one or more columns when this element exists).
+The earlier SHA-256 identifiers are therefore no longer emitted in this base
+18.1 workbook format.
+
+Validation: two targeted regression cases pass, all five aggregate-grain checks
+pass, and a parsed before/after comparison confirms that every other workbook
+element, attribute and text value is unchanged. The saved workbook exactly
+matches the generator. Evidence: `artifacts/tableau_xml_repair.json`. Opening,
+rendering, packaging and image export in the Tableau application remain pending
+the user's retry; these checks do not establish that the workbook renders.
+
+On retry Tableau reported `2805CF18`: dashboard sheet "1 Volume and case mix"
+had no visual representation. The dashboard window had an empty `viewpoints`
+list. Its six named worksheet viewpoints and each worksheet window's own
+viewpoint are now emitted, following the structure in Tableau Public's bundled
+`PerformanceRecording_new.twb`. Three targeted regression cases pass, including
+a cross-reference check of dashboard zones, worksheets, worksheet windows and
+dashboard viewpoints. Actual generated references and all five aggregate-grain
+checks also pass. Chart definitions, source connections and dashboard zones are
+unchanged beyond the earlier schema repairs. Application opening/rendering and
+export remain pending the user's retry.
+
+The next user screenshot showed `3C242D89`: Tableau Public requires extracts;
+`borough_rates_quality` still used a live CSV connection. The project now pins
+Tableau Hyper API `0.0.26479`, with no other dependency version changes. The
+generator creates six real Hyper extracts in `dashboard/data/extracts/` before
+writing the workbook and enables each extract connection. Only the six reviewed
+aggregate exports are used, never request-level records. Telemetry is disabled.
+Every extract is read back and its entire row multiset compared to the source
+values, preserving nulls and duplicate rows. All six comparisons pass (10,515
+rows in total), all five chart-grain checks pass, and four targeted regression
+tests pass, including a real Hyper round trip with nullable text, nullable
+numbers, integers and booleans. Evidence: `artifacts/tableau_extract_repair.json`.
+This is local extract/API verification; application rendering, packaged saving
+and image export still require the user's retry. The earlier clean reproduction
+record predates these Tableau repairs.
+
+The user's next screenshot confirms that the workbook opens in Tableau Public
+and the visible volume, survival, RMST and comparison charts render. The rate
+and quality panels are partially below the visible window; the Show Me panel
+also covers the right side. Opening evidence is saved separately as
+`artifacts/tableau_diagnostics/opened_dashboard.png`. This screenshot is not a
+native dashboard export. Packaged-workbook verification and review of the full
+exported dashboard remain pending.
+
+## Packaged workbook inspection (2026-10-10, after the user's save)
+
+The user saved `dashboard/CivicLens.twbx` from Tableau Public 2026.2.3 (source-build 20262.26.0912.1023, workbook version 18.1). Inspection (`artifacts/tableau_twbx_inspection.json`): the package contains only `CivicLens.twb` and the six aggregate `.hyper` extracts — no CSVs, no request-level data. Each embedded extract was read with Hyper API 0.0.26479 and compared to its reviewed CSV: identical columns and identical row multisets for all six (10,515 rows). The embedded workbook has 6 worksheets, 1 dashboard, 6 enabled extract connections and the preset filters (`P1_ALL_2024`, `P2_BOROUGH`, `raw KM`, `RMST30`, `KM (mature cohort)`). No forbidden field names, 0 source request keys, no credentials. A `key=` scanner hit is Tableau's default `semantic-value key='[Country].[Name]'` locale metadata (false positive). Six `directory=` attributes contain the local macOS home path — acceptable locally, to be removed before any publication. The Tableau repairs made by the parallel session (removed `simple-id`/empty `slices`, added viewpoints, Hyper extracts) were preserved unchanged.

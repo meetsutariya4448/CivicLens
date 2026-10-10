@@ -40,6 +40,15 @@ uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip sync requirements.lock &
 
 Re-acquiring data (`civiclens.run revalidate/acquire`) creates a new snapshot of a mutable source; see [docs/reproducibility.md](docs/reproducibility.md).
 
+The dashboard generator creates six `.hyper` extracts of the reviewed aggregate
+CSVs in `dashboard/data/extracts/`, because Tableau Desktop Public Edition requires
+extract connections. The pinned Hyper API is included in `requirements.lock`.
+Run `.venv/bin/python -c 'from civiclens.tableau import write_twb; print(write_twb())'`
+to rebuild the workbook and verify every extract's values against its CSV.
+Open `dashboard/CivicLens.twb` in Tableau to check rendering, then save a packaged
+`.twbx` workbook and export the dashboard image. Generating the files alone does
+not establish that the Tableau application opens and renders them.
+
 ## Repository map
 
 `config/analysis.yaml` (frozen SAP v1.0 + outcome-blind addendum) · `docs/` (analysis plan, data dictionary, rights/assumptions, implementation log, deviations, completion checklist, reproducibility, AWS plan, cost/cleanup ledger, quality audit) · `sql/` · `src/civiclens/` · `notebooks/databricks_validation.py` · `tests/` · `reports/` (tables, figures, report, memo, case study, evidence ledger, resume drafts, interview notes, benchmark) · `dashboard/` (workbook, data, metric dictionary).

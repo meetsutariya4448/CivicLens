@@ -1,4 +1,4 @@
-"""Generate the local Tableau workbook (dashboard/CivicLens.twb) over reviewed aggregate CSVs.
+"""Generate a Tableau Public workbook and Hyper extracts of reviewed aggregate CSVs.
 
 Design rules (doc 08):
 * Each sheet reads one export at its documented grain; no physical joins.
@@ -19,6 +19,11 @@ from civiclens.config import PROJECT_ROOT
 
 DASH = PROJECT_ROOT / "dashboard"
 DATA = DASH / "data"
+EXTRACTS = DATA / "extracts"
+SOURCE_CSVS = (
+    "volume_composition.csv", "closure_curves.csv", "closure_metrics.csv",
+    "comparison_metrics.csv", "borough_rates_quality.csv", "quality_summary.csv",
+)
 
 TYPE_MAP = {"int64": ("integer", "quantitative", "measure"), "float64": ("real", "quantitative", "measure"),
             "bool": ("boolean", "nominal", "dimension"), "object": ("string", "nominal", "dimension")}
@@ -37,15 +42,65 @@ def _cols(csv: str) -> list[tuple[str, str, str, str]]:
     return out
 
 
-def _uuid(name: str) -> str:
-    """Deterministic UUID-shaped id (Python's hash() is randomized per process)."""
-    import hashlib
-    h = hashlib.sha256(name.encode()).hexdigest()
-    return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}".upper()
-
-
 def _ds_name(csv: str) -> str:
     return "federated." + csv.replace(".csv", "")
+
+
+def write_extracts() -> dict:
+    """Create real, nullable Hyper tables, retaining every aggregate value.
+
+    No request-level inputs are used. Read back all cells before replacing the
+    existing extract, so failures cannot silently leave a partial file.
+    """
+    from tableauhyperapi import (
+        Connection, CreateMode, HyperProcess, Inserter, NULLABLE, SqlType,
+        TableDefinition, TableName, Telemetry,
+    )
+
+    EXTRACTS.mkdir(parents=True, exist_ok=True)
+    sql_types = {
+        "integer": SqlType.big_int(), "real": SqlType.double(),
+        "boolean": SqlType.bool(), "string": SqlType.text(),
+    }
+    converters = {"integer": int, "real": float, "boolean": bool, "string": str}
+    results = {}
+    with HyperProcess(
+        Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
+        parameters={"default_database_version": "2", "log_config": ""},
+    ) as hyper:
+        for csv in SOURCE_CSVS:
+            specs = _cols(csv)
+            df = pd.read_csv(DATA / csv)
+            table = TableDefinition(
+                TableName("Extract", "Extract"),
+                [TableDefinition.Column(c, sql_types[d], NULLABLE) for c, d, _, _ in specs],
+            )
+            rows = [
+                [None if pd.isna(v) else converters[d](v)
+                 for v, (_, d, _, _) in zip(row, specs)]
+                for row in df.itertuples(index=False, name=None)
+            ]
+            target = EXTRACTS / csv.replace(".csv", ".hyper")
+            temp = target.with_name(target.stem + ".building.hyper")
+            try:
+                with Connection(hyper.endpoint, temp, CreateMode.CREATE_AND_REPLACE) as conn:
+                    conn.catalog.create_schema("Extract")
+                    conn.catalog.create_table(table)
+                    with Inserter(conn, table) as inserter:
+                        inserter.add_rows(rows)
+                        inserter.execute()
+                    # Hyper does not promise retrieval order: compare the complete
+                    # row multiset, including nulls, types and duplicate rows.
+                    from collections import Counter
+                    actual = conn.execute_list_query('SELECT * FROM "Extract"."Extract"')
+                    if Counter(map(tuple, actual)) != Counter(map(tuple, rows)):
+                        raise ValueError(f"Hyper aggregate parity failed for {csv}")
+                temp.replace(target)
+            finally:
+                temp.unlink(missing_ok=True)
+            results[csv] = {"rows": len(rows), "columns": len(specs),
+                            "cell_multiset_parity": True, "path": str(target)}
+    return results
 
 
 def datasource_xml(csv: str, calcs: list[tuple[str, str, str]] | None = None) -> str:
@@ -76,6 +131,11 @@ def datasource_xml(csv: str, calcs: list[tuple[str, str, str]] | None = None) ->
       </connection>
       <aliases enabled='yes' />
 {col_defs}{calc_defs}
+      <extract count='-1' enabled='true' units='records'>
+        <connection class='hyper' dbname={quoteattr(str(EXTRACTS / (base + '.hyper')))} schema='Extract' tablename='Extract'>
+          <relation name={quoteattr(csv)} table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
     </datasource>"""
 
 
@@ -105,6 +165,9 @@ def worksheet_xml(name: str, ds: str, deps: list[tuple[str, str, str, str, str]]
                         f"name='[{deriv}:{col}:{kind}]' pivot='key' type='{typ}' />")
     flt = "\n".join(_filter(ds, c, m) for c, m in filters)
     slices = "\n".join(f"            <column>[{ds}].[none:{c}:nk]</column>" for c, _ in filters)
+    # Tableau's base 18.1 schema requires at least one column if slices exists.
+    # Unfiltered sheets therefore omit this optional element entirely.
+    slices_xml = f"          <slices>\n{slices}\n          </slices>" if filters else ""
     return f"""    <worksheet name={quoteattr(name)}>
       <layout-options>
         <title><formatted-text><run bold='true'>{escape(title)}</run></formatted-text></title>
@@ -120,9 +183,7 @@ def worksheet_xml(name: str, ds: str, deps: list[tuple[str, str, str, str, str]]
 {chr(10).join(dep_inst)}
           </datasource-dependencies>
 {flt}
-          <slices>
-{slices}
-          </slices>
+{slices_xml}
           <aggregation value='true' />
         </view>
         <style />
@@ -140,7 +201,7 @@ def worksheet_xml(name: str, ds: str, deps: list[tuple[str, str, str, str, str]]
         <rows>{rows}</rows>
         <cols>{cols}</cols>
       </table>
-      <simple-id uuid='{{{_uuid(name)}}}' />
+      <!-- Base 18.1 worksheet schema has no unqualified simple-id element. -->
     </worksheet>"""
 
 
@@ -229,7 +290,14 @@ def build_twb() -> str:
         <edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge>
         <edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>
       </cards>
+      <viewpoint><zoom type='entire-view' /></viewpoint>
     </window>""" for n in names)
+    # DashboardController needs one visual document/viewpoint for every sheet
+    # referenced by a dashboard zone, in addition to each worksheet window.
+    viewpoints = "\n".join(
+        f"        <viewpoint name={quoteattr(n)}><zoom type='entire-view' /></viewpoint>"
+        for n in names
+    )
     return f"""<?xml version='1.0' encoding='utf-8' ?>
 <workbook source-build='2026.2.3 (20262.26.0000.0000)' source-platform='mac' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
   <preferences>
@@ -259,7 +327,9 @@ def build_twb() -> str:
   <windows source-height='30'>
 {cards}
     <window class='dashboard' maximized='true' name='CivicLens dashboard'>
-      <viewpoints />
+      <viewpoints>
+{viewpoints}
+      </viewpoints>
       <active id='-1' />
     </window>
   </windows>
@@ -289,8 +359,9 @@ def validate_marks() -> dict:
 
 def write_twb() -> dict:
     DASH.mkdir(parents=True, exist_ok=True)
+    extracts = write_extracts()
     p = DASH / "CivicLens.twb"
     p.write_text(build_twb())
     import xml.dom.minidom
     xml.dom.minidom.parse(str(p))  # well-formed XML check
-    return {"path": str(p), "bytes": p.stat().st_size, "marks": validate_marks()}
+    return {"path": str(p), "bytes": p.stat().st_size, "marks": validate_marks(), "extracts": extracts}

@@ -1,0 +1,78 @@
+{
+ "files": [
+  "CivicLens.twb",
+  "Data/extracts/borough_rates_quality.hyper",
+  "Data/extracts/closure_curves.hyper",
+  "Data/extracts/closure_metrics.hyper",
+  "Data/extracts/comparison_metrics.hyper",
+  "Data/extracts/quality_summary.hyper",
+  "Data/extracts/volume_composition.hyper"
+ ],
+ "extract_parity": {
+  "volume_composition.csv": {
+   "rows_embedded": 357,
+   "rows_csv": 357,
+   "columns_match": true,
+   "multiset_equal": true
+  },
+  "closure_curves.csv": {
+   "rows_embedded": 10094,
+   "rows_csv": 10094,
+   "columns_match": true,
+   "multiset_equal": true
+  },
+  "closure_metrics.csv": {
+   "rows_embedded": 40,
+   "rows_csv": 40,
+   "columns_match": true,
+   "multiset_equal": true
+  },
+  "comparison_metrics.csv": {
+   "rows_embedded": 12,
+   "rows_csv": 12,
+   "columns_match": true,
+   "multiset_equal": true
+  },
+  "borough_rates_quality.csv": {
+   "rows_embedded": 5,
+   "rows_csv": 5,
+   "columns_match": true,
+   "multiset_equal": true
+  },
+  "quality_summary.csv": {
+   "rows_embedded": 7,
+   "rows_csv": 7,
+   "columns_match": true,
+   "multiset_equal": true
+  }
+ },
+ "worksheets": [
+  "1 Volume and case mix",
+  "2 Survival curves",
+  "3 Closure metrics",
+  "4 Raw vs standardized",
+  "5 Rates and quality",
+  "5b Data quality"
+ ],
+ "dashboards": [
+  "CivicLens dashboard"
+ ],
+ "datasources": 6,
+ "extract_connections_enabled": 6,
+ "filters": [
+  "\"KM (mature cohort)\"",
+  "\"P1_ALL_2024\"",
+  "\"P2_BOROUGH\"",
+  "\"RMST30\"",
+  "\"raw KM\""
+ ],
+ "forbidden_field_names_in_twb": [],
+ "request_keys_in_twb": 0,
+ "secret_patterns": [
+  "key="
+ ],
+ "absolute_user_paths": 6,
+ "source_build": "2026.2.3 (20262.26.0912.1023)",
+ "version": "18.1",
+ "twbx_sha256": "7911a105da68a0e90db5bef8b8e5cf39812059af706ac300eacb2d168aa9f79c"
+}

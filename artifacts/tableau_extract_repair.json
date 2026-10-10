@@ -1,0 +1,65 @@
+{
+  "path": "/Users/meetsutariya/Desktop/CivicLens/dashboard/CivicLens.twb",
+  "bytes": 42634,
+  "marks": {
+    "curves_one_row_per_group_time": true,
+    "metrics_one_row_per_group": true,
+    "comparisons_one_row_per_contrast_type": true,
+    "rates_one_row_per_borough": true,
+    "volume_rows_disjoint": true
+  },
+  "extracts": {
+    "volume_composition.csv": {
+      "rows": 357,
+      "columns": 8,
+      "cell_multiset_parity": true,
+      "path": "/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/volume_composition.hyper"
+    },
+    "closure_curves.csv": {
+      "rows": 10094,
+      "columns": 13,
+      "cell_multiset_parity": true,
+      "path": "/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/closure_curves.hyper"
+    },
+    "closure_metrics.csv": {
+      "rows": 40,
+      "columns": 14,
+      "cell_multiset_parity": true,
+      "path": "/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/closure_metrics.hyper"
+    },
+    "comparison_metrics.csv": {
+      "rows": 12,
+      "columns": 21,
+      "cell_multiset_parity": true,
+      "path": "/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/comparison_metrics.hyper"
+    },
+    "borough_rates_quality.csv": {
+      "rows": 5,
+      "columns": 18,
+      "cell_multiset_parity": true,
+      "path": "/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/borough_rates_quality.hyper"
+    },
+    "quality_summary.csv": {
+      "rows": 7,
+      "columns": 5,
+      "cell_multiset_parity": true,
+      "path": "/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/quality_summary.hyper"
+    }
+  },
+  "regression_tests_passed": 4,
+  "extract_rows_total": 10515,
+  "enabled_existing_extract_connections": 6,
+  "tableau_application_rendering": "User screenshot confirms successful opening and visible charts; full dashboard export review pending.",
+  "sdk_version": "0.0.26479",
+  "csv_sha256": {
+    "volume_composition.csv": "0e4f32f8d499814bdbff979ab99c7285bfe457c3e4b55488ce41ddca8364b644",
+    "closure_curves.csv": "5022b0d0d48a7c6fca51310ea7436132b13f9ee7084c6fbf8b220d896fba4a95",
+    "closure_metrics.csv": "adf6215e1ca351f1a00cf8df205040b7d624312f829ff5a204963e2dbddd81fe",
+    "comparison_metrics.csv": "188f969d0891c290914b96e8ebac1a45e4b868367149f7ff5d9ee7f8c5cdc1ca",
+    "borough_rates_quality.csv": "8ebfea69ee045281d68b830c4a6727a3c3244e371a989ed1af54f77be8b0763d",
+    "quality_summary.csv": "3e46a05deedfcc0e753c3c75c3429d96f2a5f3c6281c4e1ecf80b23ac351ec82"
+  },
+  "application_screenshot": "artifacts/tableau_diagnostics/opened_dashboard.png",
+  "packaged_workbook_verified": false,
+  "full_dashboard_export_verified": false
+}
