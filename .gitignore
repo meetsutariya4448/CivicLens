@@ -1,0 +1,25 @@
+# Private request-level data and manifests (never committed)
+data/
+artifacts/private/
+# Environments and caches
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+spark-warehouse/
+metastore_db/
+derby.log
+.ipynb_checkpoints/
+# Credentials / secrets
+.env
+*.pem
+.databrickscfg
+census_key*
+*.secret
+# OS
+.DS_Store
+# Build outputs
+dist/
+build/

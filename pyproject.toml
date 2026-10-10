@@ -1,0 +1,47 @@
+[project]
+name = "civiclens"
+version = "1.0.0"
+description = "Recorded closure, case-mix comparability and reporting-denominator study of NYC 311 HPD HEAT/HOT WATER requests (2024), with measured local Spark, S3 and Databricks/Delta platform evidence."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { file = "LICENSE" }
+dependencies = [
+    # Versions below were selected after the smoke tests recorded in
+    # docs/implementation_log.md; requirements.lock pins exact hashes.
+    "pyspark==4.0.4",
+    "duckdb>=1.5,<1.6",
+    "pandas>=2.3,<3",
+    "numpy>=2.2,<2.4",
+    "pyarrow>=21,<27",
+    "scipy>=1.15,<1.19",
+    "lifelines==0.30.3",
+    "matplotlib>=3.10,<3.12",
+    "seaborn==0.13.2",
+    "pyyaml>=6.0,<7",
+    "requests>=2.32,<3",
+    "tzdata>=2025.2",
+]
+
+[project.optional-dependencies]
+cloud = [
+    "boto3>=1.40,<2",
+    "databricks-sdk>=0.150,<0.152",
+]
+dev = [
+    "pytest>=9.0,<10",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: needs frozen private data artifacts (skipped when absent)",
+    "spark: needs a working local JDK/PySpark",
+    "external: needs external platform credentials (S3/Databricks); skipped when absent",
+]

@@ -1,0 +1,186 @@
+# CivicLens frozen analysis configuration — SAP v1.0
+# Frozen 2026-10-10 (UTC) BEFORE any closure duration or comparative outcome
+# was acquired or inspected. Changes after the freeze are recorded in
+# docs/deviations.md; the outcome-blind addendum section is filled only from
+# vocabulary/support counts (never durations) before survival code runs.
+# This is a retrospective frozen plan, not a blinded preregistration: planning
+# (blueprint 02) already inspected aggregate status/channel/borough counts.
+
+analysis_plan_version: "SAP-v1.0"
+analysis_id: "civiclens_heat2024_v1"
+freeze_date_utc: "2026-10-10"
+blueprint_dir: "/Users/meetsutariya/Documents/Codex/2026-10-09/files-pasted-by-the-user-deep/outputs/CivicLens_Project_Blueprint"
+
+research_questions:
+  RQ1: "Closure-time reliability: distribution of time to the available recorded closure marker; 7/30-day recorded closure probability and RMST30; unresolved and ambiguous records reported."
+  RQ2: "Comparability and case mix: raw versus direct-standardized RMST30 differences, Bronx-Brooklyn and PHONE-ONLINE, within HPD HEAT/HOT WATER."
+  RQ3: "Reporting/denominator sensitivity: recorded 2024 requests per 1,000 ACS 2024 five-year residents by borough, channel shares, unknown geography and denominator qualifications."
+
+source:
+  domain: "data.cityofnewyork.us"
+  dataset_id: "erm2-nwe9"
+  metadata_url: "https://data.cityofnewyork.us/api/views/erm2-nwe9.json"
+  resource_url: "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
+  historical_verification:   # blueprint data_revalidation.json; NOT immutable assertions
+    retrieved_utc: "2026-10-10T00:48:02Z"
+    source_rows: 22737981
+    business_columns: 44
+    heat2024_rows: 264750
+    heat2024_closed_with_date: 261783
+    heat2024_open_without_date: 2967
+
+acquisition:
+  # Minimal projection (doc 02). No address, BBL, coordinates, ZIP or free text.
+  fields: [unique_key, created_date, closed_date, agency, agency_name, complaint_type,
+           descriptor, status, borough, open_data_channel_type, resolution_action_updated_date]
+  partition_unit: "ny_local_day"          # half-open [day 00:00, next day 00:00)
+  page_size: 50000
+  order: "created_date ASC, unique_key ASC"
+  timeout_seconds: 180
+  max_retries: 6
+  backoff_base_seconds: 2.0
+  max_backoff_seconds: 120
+  revision_check: "metadata rowsUpdatedAt + partition count before and after each partition"
+  unstable_partition_retries: 3
+  feasibility_sample_days: ["2024-03-10", "2024-07-15", "2024-11-03"]   # includes both 2024 DST days
+  feasibility_max_rows: 10000
+  scientific_max_compressed_bytes: 1000000000     # 1 GB ceiling (doc 05)
+  engineering_max_compressed_bytes: 5000000000    # 5 GB ceiling (doc 05)
+
+cohorts:
+  main:
+    agency: "HPD"
+    complaint_type: "HEAT/HOT WATER"
+    created_from_local: "2024-01-01T00:00:00"
+    created_to_local: "2025-01-01T00:00:00"     # exclusive
+  recent:
+    description: "Same family, created in the 60 days immediately preceding cutoff C; separate censoring diagnostic, never pooled with 2024 contrasts or rates."
+    days_before_cutoff: 60
+  engineering:
+    description: "All agencies/problems, created calendar 2024; processing population for Spark only, not a cross-agency closure study."
+    created_from_local: "2024-01-01T00:00:00"
+    created_to_local: "2025-01-01T00:00:00"
+
+time:
+  timezone_assumption: "America/New_York"        # assumption A5, unverified by source
+  elapsed_unit: "UTC seconds / 86400"
+  calendar_grouping: "New York local calendar"
+  week_definition: "Monday-start week of the NY local creation date, identified by its start date"
+  dst_policy: "nonexistent/ambiguous local times flagged; no fold chosen; excluded from primary duration analysis; retained for counts; date-only sensitivity"
+  cutoff_rule: "C = min(NY local midnight starting the NY day acquisition started, NY local midnight starting the NY day of metadata rowsUpdatedAt); fallback to acquisition-start midnight if update metadata unavailable"
+
+status_vocabulary:
+  closed: ["Closed"]
+  clearly_nonclosed: ["Open", "In Progress", "Assigned", "Pending", "Started"]
+  # Anything else (including null/empty) is an unknown status -> observability quarantine.
+
+event_rules:
+  horizon_days: 30
+  secondary_horizon_days: 7
+  diagnostic_horizons_days: [7, 30, 60, 90]
+  tie_rule: "events at a time enter before censorings at the same time"
+  boundary_rule: "closure exactly at h days counts as closed by h"
+  zero_duration: "retained as events at t=0"
+  negative_duration: "quarantine (never clamped)"
+  closed_after_cutoff: "administratively censored at C"
+  rmst_integration: "exact right-continuous step integration on [0, 30]"
+
+comparisons:
+  primary:
+    - id: "borough_bronx_minus_brooklyn"
+      axis: "borough"
+      group_a: "BRONX"
+      group_b: "BROOKLYN"
+      strata: ["descriptor", "quarter", "channel"]
+      metric: "RMST30"
+      sign: "positive = longer restricted time without recorded closure in BRONX"
+    - id: "channel_phone_minus_online"
+      axis: "channel"
+      group_a: "PHONE"
+      group_b: "ONLINE"
+      strata: ["descriptor", "quarter", "borough"]
+      metric: "RMST30"
+      sign: "positive = longer restricted time without recorded closure for PHONE"
+  secondary_metrics: ["raw RMST30 difference", "F(7) difference", "F(30) difference"]
+  exploratory: ["other boroughs", "MOBILE"]
+  support:
+    min_requests_per_group_cell: 50
+    min_creation_weeks_per_group_cell: 8
+    min_coverage_each_group: 0.80
+    require_followup_through_days: 30
+  unknown_attribute_policy: >-
+    Unknown/unspecified descriptor, channel or borough values are a visible
+    category. A request whose comparison-axis label is unknown is in neither
+    compared group. Unknown values of a stratifying attribute form their own
+    stratum level and enter standardization only if that cell passes the
+    support rule. Decided before outcome inspection.
+  reference_weights: "pooled counts of both compared groups within supported cells, normalized to 1; fixed in all bootstrap replicates"
+  no_fallback_coarsening: true
+
+uncertainty:
+  method: "paired creation-week cluster bootstrap (percentile)"
+  seed: 2027
+  stream_names: ["development", "final", "block4", "append", "simulation", "fixtures"]
+  development_draws: 2000
+  final_draws: 5000
+  append_draws: 5000
+  ordinary_level: 0.95
+  bonferroni_family_size: 2
+  bonferroni_level: 0.975            # 1.25 / 98.75 percentiles, primary RMST contrasts only
+  block_sensitivity_weeks: 4         # moving block over the full calendar-week spine
+  invalid_replicate_rule: "a replicate is invalid for a standardized contrast if any supported cell of either group has zero sampled requests; >1% invalid -> withhold that standardized interval; otherwise report count plus worst-case sensitivity (invalid replicates assigned alternately to -inf/+inf)"
+  endpoint_stability_rule: "if zero lies within 2 Monte Carlo SE (10 batch means) of an interval endpoint, append the predeclared 5,000 draws"
+  greenwood: "log-log pointwise, IID reference only"
+
+sensitivities:
+  - "conflict handling A: status/date-conflict records as events at recorded close"
+  - "conflict handling B: status/date-conflict records censored at C"
+  - "unknown-timing worst-case bounds at 7/30 days and RMST30"
+  - "UTC elapsed vs source civil-clock duration"
+  - "date-only durations including DST-flagged records"
+  - "maturity eligibility at 7/30/60/90 days"
+  - "quarterly estimates"
+  - "four-week block vs week bootstrap"
+  - "high-volume weeks excluded (different-population sensitivity)"
+  high_volume_week_rule: "weekly count > 2 x median weekly count of the same creation quarter (counts only, outcome-blind)"
+
+geography:
+  borough_map:
+    - {borough: "BRONX",         county: "Bronx County",    state_fips: "36", county_fips: "005", geoid: "36005"}
+    - {borough: "BROOKLYN",      county: "Kings County",    state_fips: "36", county_fips: "047", geoid: "36047"}
+    - {borough: "MANHATTAN",     county: "New York County", state_fips: "36", county_fips: "061", geoid: "36061"}
+    - {borough: "QUEENS",        county: "Queens County",   state_fips: "36", county_fips: "081", geoid: "36081"}
+    - {borough: "STATEN ISLAND", county: "Richmond County", state_fips: "36", county_fips: "085", geoid: "36085"}
+  unknown_borough_labels: ["Unspecified", "UNSPECIFIED", "", null]
+  acs:
+    vintage: "2024 ACS 5-year (2020-2024)"
+    table: "B01003"
+    estimate_var: "B01003_001E"
+    moe_var: "B01003_001M"
+    bulk_url: "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01003.dat"
+    geo_lookup_url: "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/documentation/Geos20245YR.txt"
+    api_url: "https://api.census.gov/data/2024/acs/acs5?get=NAME,B01003_001E,B01003_001M,B01003_001EA,B01003_001MA&for=county:005,047,061,081,085&in=state:36"
+    sentinels: ["-111111111", "-222222222", "-333333333", "-555555555", "-666666666", "-888888888", "-999999999", "*****", "**", "***", "-", "N", "(X)"]
+  rate_per: 1000
+  moe_sensitivity_label: "90% population-MOE sensitivity"
+
+privacy:
+  public_min_cell: 11            # disclosure rule for public aggregates; distinct from comparative support
+  forbidden_public_fields: [unique_key, incident_address, street_name, latitude, longitude, location, bbl, resolution_description, incident_zip, created_date, closed_date]
+  request_level_data: "private; data/ and artifacts/private/ are git-ignored"
+
+resources:
+  spark_master: "local[8]"
+  spark_driver_memory: "12g"
+  spark_shuffle_partitions: 32
+  engineering_target_rows: [1000000, 5000000]
+  databricks_smoke_mb: [10, 50]
+  databricks_import_total_mb: [100, 500]
+  s3_region: "us-east-1"
+  s3_planning_allowance_usd: [5, 15]
+  s3_hard_ceiling_usd: 25
+  s3_max_total_object_bytes: 2000000000
+
+outcome_blind_addendum:
+  # Filled after full-cohort vocabulary/support audit, before survival code runs.
+  status: "pending"

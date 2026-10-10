@@ -1,0 +1,41 @@
+{
+  "started_utc": "2026-10-10T16:31:17.242501+00:00",
+  "python": "3.12.15",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "pyspark": "4.0.4",
+  "duckdb": "1.5.6",
+  "java_home": "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home",
+  "checks": {
+    "invalid_cast_is_null": true,
+    "null_cast_is_null": true,
+    "valid_cast": true,
+    "dst_flags_match_python": true,
+    "parquet_roundtrip_count": true,
+    "parquet_roundtrip_schema": true,
+    "spark_duckdb_sql_parity": true
+  },
+  "java_version": "openjdk version \"17.0.20.1\" 2026-08-18",
+  "spark_startup_s": 2.956,
+  "spark_version": "4.0.4",
+  "dst_fixture": {
+    "0001": "ok",
+    "0002": "nonexistent",
+    "0003": "ambiguous",
+    "0004": "ok",
+    "0005": "ok",
+    "0006": "unparseable"
+  },
+  "sql_compare": {
+    "spark": [
+      15,
+      5
+    ],
+    "duckdb": [
+      15,
+      5
+    ]
+  },
+  "finished_utc": "2026-10-10T16:31:24.238608+00:00",
+  "passed": true
+}
