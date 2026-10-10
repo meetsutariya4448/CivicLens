@@ -7,7 +7,9 @@ Controls: dedicated private bucket in us-east-1; Block Public Access (all four);
 Bucket owner enforced (ACLs disabled); SSE-S3; HTTPS-only bucket policy; versioning
 left disabled; 7-day incomplete-multipart lifecycle; immutable run-specific keys;
 software limits on bytes/objects/retries. Data operations use a separate
-least-privilege role assumed with temporary credentials (never written to disk).
+least-privilege IAM user whose access key exists only in memory for the session and is
+deleted with the user at cleanup (AWS does not allow the root user to assume roles, so
+the originally planned STS-role design was revised on 2026-10-10; see deviations D11).
 Integrity: S3 validates a full-object SHA-256 sent with each PUT; we then download
 to a clean directory and recompute SHA-256 independently. ETag is never treated as
 SHA-256. Budget alerts are not hard spending caps.
@@ -25,7 +27,8 @@ from pathlib import Path
 from civiclens.config import DATA_PROCESSED, DATA_RAW, PRIVATE, PROJECT_ROOT, TABLES, load_config
 
 PREFIX = "civiclens/v1"
-ROLE_NAME = "civiclens-s3-operator"
+ROLE_NAME = "civiclens-s3-operator"      # IAM *user* name (root cannot assume roles)
+POLICY_NAME = "civiclens-s3-prefix"
 MAX_BYTES = load_config()["resources"]["s3_max_total_object_bytes"]
 MAX_OBJECTS = 2000
 
@@ -92,8 +95,9 @@ def cost_estimate(total_bytes: int, objects: int, months: float = 1.0) -> dict:
     return {"billable_gb": round(gb, 4), "storage_usd": round(storage, 4), "requests_usd": round(req, 4),
             "transfer_out_worst_case_usd": round(transfer_worst, 4),
             "total_worst_case_usd": round(storage + req + transfer_worst, 4),
+            "ceiling_usd": 1.0,
             "assumptions": "S3 Standard $0.023/GB-mo, PUT/LIST $0.005/1k, GET/HEAD $0.0004/1k, transfer $0.09/GB "
-                           "worst case (normally covered by 100 GB/mo free tier); excludes tax."}
+                           "worst case (normally covered by 100 GB/mo free tier); excludes tax. No Cost Explorer calls."}
 
 
 class S3RoundTrip:
@@ -116,7 +120,9 @@ class S3RoundTrip:
         acct = ident["Account"]
         bucket = bucket or f"civiclens-artifacts-{acct[-4:]}-{secrets.token_hex(3)}"
         s3 = self.admin.client("s3", region_name=self.region)
+        self._rec("create_bucket_requested", bucket=bucket)
         s3.create_bucket(Bucket=bucket)
+        self.bucket = bucket            # ours only once creation succeeded; cleanup acts on it after any later failure
         s3.put_public_access_block(Bucket=bucket, PublicAccessBlockConfiguration={
             "BlockPublicAcls": True, "IgnorePublicAcls": True, "BlockPublicPolicy": True, "RestrictPublicBuckets": True})
         s3.put_bucket_ownership_controls(Bucket=bucket, OwnershipControls={"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]})
@@ -159,40 +165,43 @@ class S3RoundTrip:
                            and enc["ApplyServerSideEncryptionByDefault"]["SSEAlgorithm"] == "AES256"
                            and not status)}
 
-    def create_operator_role(self) -> dict:
-        iam = self.admin.client("iam")
-        ident = self.admin.client("sts").get_caller_identity()
-        trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow",
-                 "Principal": {"AWS": f"arn:aws:iam::{ident['Account']}:root"}, "Action": "sts:AssumeRole"}]}
-        role = iam.create_role(RoleName=ROLE_NAME, AssumeRolePolicyDocument=json.dumps(trust), MaxSessionDuration=3600,
-                               Description="CivicLens least-privilege S3 operator (delete after project)",
-                               Tags=[{"Key": "project", "Value": "civiclens"}])
+    def operator_policy(self) -> dict:
         b = self.bucket
-        pol = {"Version": "2012-10-17", "Statement": [
+        return {"Version": "2012-10-17", "Statement": [
             {"Sid": "ListProjectPrefixOnly", "Effect": "Allow", "Action": ["s3:ListBucket", "s3:ListBucketMultipartUploads"],
              "Resource": f"arn:aws:s3:::{b}", "Condition": {"StringLike": {"s3:prefix": [f"{PREFIX}/*", f"{PREFIX}"]}}},
             {"Sid": "ObjectRWProjectPrefix", "Effect": "Allow",
              "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:GetObjectAttributes",
                         "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
              "Resource": f"arn:aws:s3:::{b}/{PREFIX}/*"}]}
-        iam.put_role_policy(RoleName=ROLE_NAME, PolicyName="civiclens-s3-prefix", PolicyDocument=json.dumps(pol))
-        self.role_arn = role["Role"]["Arn"]
+
+    def create_operator(self) -> dict:
+        iam = self.admin.client("iam")
+        iam.create_user(UserName=ROLE_NAME, Tags=[{"Key": "project", "Value": "civiclens"},
+                                                  {"Key": "cleanup", "Value": "delete-after-verification"}])
+        pol = self.operator_policy()
+        iam.put_user_policy(UserName=ROLE_NAME, PolicyName=POLICY_NAME, PolicyDocument=json.dumps(pol))
+        key = iam.create_access_key(UserName=ROLE_NAME)["AccessKey"]
+        self._key = (key["AccessKeyId"], key["SecretAccessKey"])   # memory only; never logged or saved
+        self.access_key_id_suffix = key["AccessKeyId"][-4:]
         time.sleep(12)  # IAM eventual consistency
-        return self._rec("create_operator_role", role=ROLE_NAME, policy_actions=sorted(
-            {a for s in pol["Statement"] for a in s["Action"]}))
+        return self._rec("create_operator", user=ROLE_NAME, access_key_suffix=self.access_key_id_suffix,
+                         policy_actions=sorted({x for st in pol["Statement"] for x in st["Action"]}),
+                         attached_managed_policies=[p["PolicyName"] for p in
+                                                    iam.list_attached_user_policies(UserName=ROLE_NAME)["AttachedPolicies"]])
 
     def operator(self):
         import boto3
-        sts = self.admin.client("sts")
-        for attempt in range(6):
+        sess = boto3.Session(aws_access_key_id=self._key[0], aws_secret_access_key=self._key[1], region_name=self.region)
+        for attempt in range(8):
             try:
-                c = sts.assume_role(RoleArn=self.role_arn, RoleSessionName="civiclens-roundtrip", DurationSeconds=3600)
-                break
+                ident = sess.client("sts").get_caller_identity()
+                self._rec("operator_identity", principal_type=ident["Arn"].split(":")[5].split("/")[0],
+                          name=ident["Arn"].split("/")[-1])
+                return sess
             except Exception:
                 time.sleep(5 * (attempt + 1))
-        cr = c["Credentials"]
-        return boto3.Session(aws_access_key_id=cr["AccessKeyId"], aws_secret_access_key=cr["SecretAccessKey"],
-                             aws_session_token=cr["SessionToken"], region_name=self.region)
+        raise RuntimeError("operator credentials not usable")
 
     # ---- data operations (operator role) -----------------------------------------------------
     def upload(self, inv: dict, op) -> list[dict]:
@@ -275,37 +284,132 @@ class S3RoundTrip:
                                and res["anonymous_https_get_status"] in (403, 401))
         return res
 
-    # ---- cleanup -------------------------------------------------------------------------------
+    # ---- cleanup: independent, individually guarded steps + explicit verification -------------
     def cleanup(self, delete_bucket: bool = True) -> dict:
-        s3 = self.admin.client("s3", region_name=self.region)
-        deleted = 0
-        pag = s3.get_paginator("list_objects_v2")
-        for page in pag.paginate(Bucket=self.bucket):
-            keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
-            if keys:
-                s3.delete_objects(Bucket=self.bucket, Delete={"Objects": keys, "Quiet": True})
-                deleted += len(keys)
-                self.ledger["DELETE"] += 1
-        mpu = s3.list_multipart_uploads(Bucket=self.bucket).get("Uploads", [])
-        for u in mpu:
-            s3.abort_multipart_upload(Bucket=self.bucket, Key=u["Key"], UploadId=u["UploadId"])
-        versions = s3.list_object_versions(Bucket=self.bucket)
-        leftover = len(versions.get("Versions", [])) + len(versions.get("DeleteMarkers", []))
-        rec = {"objects_deleted": deleted, "multipart_aborted": len(mpu), "versions_or_markers_left": leftover}
-        if delete_bucket and leftover == 0:
-            s3.delete_bucket(Bucket=self.bucket)
-            try:
-                s3.head_bucket(Bucket=self.bucket)
-                rec["bucket_deleted"] = False
-            except Exception:
-                rec["bucket_deleted"] = True
-        iam = self.admin.client("iam")
+        """Safe after partial provisioning or any failure. Each step runs even if others fail;
+        access-key deletion is attempted first and independently of bucket cleanup."""
+        rec: dict = {"steps": {}, "leftovers": []}
+        steps = rec["steps"]
         try:
-            iam.delete_role_policy(RoleName=ROLE_NAME, PolicyName="civiclens-s3-prefix")
-            iam.delete_role(RoleName=ROLE_NAME)
-            rec["operator_role_deleted"] = True
-        except Exception as e:
-            rec["operator_role_deleted"] = f"error: {type(e).__name__}"
+            iam = self.admin.client("iam")
+            s3 = self.admin.client("s3", region_name=self.region)
+        except Exception as e:  # cannot even build clients: report everything that may exist as unverified
+            self._key = None
+            rec["steps"]["create_admin_clients"] = f"error: {type(e).__name__}"
+            created = [x["step"] for x in self.log]
+            if getattr(self, "bucket", None):
+                rec["leftovers"].append(f"bucket {self.bucket} (unverified)")
+            if "create_operator" in created:
+                rec["leftovers"].append("operator user/key/policy (unverified)")
+            rec["clean"] = not rec["leftovers"]
+            rec["verification"] = {"status": "not possible without admin clients"}
+            return self._rec("cleanup", **rec)
+
+        def guard(name, fn):
+            try:
+                steps[name] = fn()
+            except Exception as e:  # never let one failure skip the others
+                code = getattr(e, "response", {}).get("Error", {}).get("Code", type(e).__name__)
+                steps[name] = f"error: {code}"
+
+        def is_missing(e) -> bool:
+            code = getattr(e, "response", {}).get("Error", {}).get("Code", "")
+            return code in ("NoSuchEntity", "404", "NoSuchBucket", "NotFound")
+
+        # 1) operator access keys — always first, independent of everything else
+        def del_keys():
+            try:
+                keys = iam.list_access_keys(UserName=ROLE_NAME)["AccessKeyMetadata"]
+            except Exception as e:
+                if is_missing(e):
+                    return "user absent"
+                raise
+            for k in keys:
+                iam.delete_access_key(UserName=ROLE_NAME, AccessKeyId=k["AccessKeyId"])
+            return f"deleted {len(keys)} key(s)"
+        guard("delete_access_keys", del_keys)
+        self._key = None
+
+        # 2) inline policy, 3) user
+        def del_policy():
+            try:
+                iam.delete_user_policy(UserName=ROLE_NAME, PolicyName=POLICY_NAME)
+                return "deleted"
+            except Exception as e:
+                if is_missing(e):
+                    return "absent"
+                raise
+        guard("delete_user_policy", del_policy)
+
+        def del_user():
+            try:
+                iam.delete_user(UserName=ROLE_NAME)
+                return "deleted"
+            except Exception as e:
+                if is_missing(e):
+                    return "absent"
+                raise
+        guard("delete_user", del_user)
+
+        # 4) bucket contents, multipart uploads, bucket
+        bucket = getattr(self, "bucket", None)
+        if bucket:
+            def del_objects():
+                n = 0
+                for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket):
+                    keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+                    if keys:
+                        s3.delete_objects(Bucket=bucket, Delete={"Objects": keys, "Quiet": True})
+                        self.ledger["DELETE"] += 1
+                        n += len(keys)
+                return f"deleted {n} object(s)"
+            guard("delete_objects", del_objects)
+
+            def abort_mpu():
+                ups = s3.list_multipart_uploads(Bucket=bucket).get("Uploads", [])
+                for u in ups:
+                    s3.abort_multipart_upload(Bucket=bucket, Key=u["Key"], UploadId=u["UploadId"])
+                return f"aborted {len(ups)}"
+            guard("abort_multipart_uploads", abort_mpu)
+
+            def del_versions():
+                v = s3.list_object_versions(Bucket=bucket)
+                items = [{"Key": x["Key"], "VersionId": x["VersionId"]}
+                         for x in v.get("Versions", []) + v.get("DeleteMarkers", []) if x.get("VersionId") not in (None, "null")]
+                if items:
+                    s3.delete_objects(Bucket=bucket, Delete={"Objects": items, "Quiet": True})
+                return f"removed {len(items)} versioned item(s)"
+            guard("delete_versions_and_markers", del_versions)
+            if delete_bucket:
+                guard("delete_bucket", lambda: (s3.delete_bucket(Bucket=bucket), "deleted")[1])
+
+        # 5) verification — report leftovers explicitly
+        ver = {}
+        if bucket:
+            try:
+                s3.head_bucket(Bucket=bucket)
+                ver["bucket"] = "STILL EXISTS"
+                rec["leftovers"].append(f"bucket {bucket}")
+            except Exception as e:
+                ver["bucket"] = "absent" if is_missing(e) or "404" in str(e) else f"unverified: {type(e).__name__}"
+                if ver["bucket"].startswith("unverified"):
+                    rec["leftovers"].append(f"bucket {bucket} (unverified)")
+        for name, fn in [("operator_access_keys", lambda: iam.list_access_keys(UserName=ROLE_NAME)["AccessKeyMetadata"]),
+                         ("operator_inline_policy", lambda: iam.get_user_policy(UserName=ROLE_NAME, PolicyName=POLICY_NAME)),
+                         ("operator_user", lambda: iam.get_user(UserName=ROLE_NAME))]:
+            try:
+                r = fn()
+                if name == "operator_access_keys" and r == []:
+                    ver[name] = "none"
+                else:
+                    ver[name] = "STILL EXISTS"
+                    rec["leftovers"].append(name)
+            except Exception as e:
+                ver[name] = "absent" if is_missing(e) else f"unverified: {type(e).__name__}"
+                if not is_missing(e):
+                    rec["leftovers"].append(f"{name} (unverified)")
+        rec["verification"] = ver
+        rec["clean"] = not rec["leftovers"]
         return self._rec("cleanup", **rec)
 
     def save(self, extra: dict) -> Path:
@@ -313,3 +417,36 @@ class S3RoundTrip:
         p.write_text(json.dumps({"bucket": getattr(self, "bucket", None), "region": self.region,
                                  "ledger": self.ledger, "log": self.log, **extra}, indent=1, default=str))
         return p
+
+
+def run_roundtrip(profile: str = "CIVICLENS") -> dict:
+    """The single approved bounded run. Cleanup ALWAYS runs (finally), even after partial failure."""
+    import boto3
+    admin = boto3.Session(profile_name=profile, region_name="us-east-1")
+    inv = build_inventory()
+    est = cost_estimate(inv["total_bytes"], inv["objects"])
+    if est["total_worst_case_usd"] > 1.0:
+        raise RuntimeError("estimate exceeds the approved $1 ceiling")
+    rt = S3RoundTrip(admin)
+    out = {"inventory": {k: inv[k] for k in ("objects", "total_bytes", "by_category")}, "estimate": est}
+    started = time.perf_counter()
+    try:
+        out["provision"] = rt.provision()
+        out["operator"] = rt.create_operator()
+        op = rt.operator()
+        out["operator_identity"] = rt.log[-1]
+        t = time.perf_counter()
+        out["upload"] = {"objects": len(rt.upload(inv, op)), "seconds": round(time.perf_counter() - t, 1)}
+        out["remote_verification"] = rt.verify_remote(inv, op)
+        dest = DATA_PROCESSED / "s3_roundtrip" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        out["download"] = rt.download_and_hash(inv, op, dest)
+        out["permission_checks"] = rt.permission_checks(op)
+        out["status"] = "verified"
+    except Exception as e:
+        out["status"] = f"failed: {type(e).__name__}: {str(e)[:300]}"
+    finally:
+        out["cleanup"] = rt.cleanup(delete_bucket=True)
+        out["ledger"] = dict(rt.ledger)
+        out["wall_seconds"] = round(time.perf_counter() - started, 1)
+        out["evidence_file"] = str(rt.save(out))
+    return out

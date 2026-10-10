@@ -63,7 +63,9 @@ assert not bad, bad[:5]
 # 2) Same ingest + transform code as local Spark.
 t = time.time()
 src = sp.ingest_raw(spark, SNAP, manifest, raw_root=f"{VOL}/raw")
-tr = sp.transform(spark, src, cut["cutoff_ny_local"], int(cut["cutoff_utc_ms"]), cfg)
+from datetime import datetime
+cutoff_utc_ms = int(datetime.fromisoformat(cut["cutoff_utc"]).timestamp() * 1000)
+tr = sp.transform(spark, src, cut["cutoff_ny_local"], cutoff_utc_ms, cfg)
 import pandas as pd
 bmap = pd.DataFrame(cfg["geography"]["borough_map"])
 census = pd.read_parquet(f"{VOL}/census/census_county.parquet")
@@ -80,16 +82,26 @@ summary["table_rows"] = {n: spark.table(TPFX + n).count() for n in tables}
 
 # COMMAND ----------
 
-# 4a) Schema enforcement: an incompatible append must be rejected (no automatic schema merge).
+# 4a) Schema enforcement, two separate probes (no automatic schema merge is enabled):
+#   (i)  an extra column with otherwise valid types must be rejected as a schema mismatch;
+#   (ii) a type-incompatible value must be rejected by store-assignment casting.
 from pyspark.sql import functions as F
-bad_df = spark.table(TPFX + "request_quality").limit(1).withColumn("n_reasons", F.lit("not-a-number")) \
-              .withColumn("unexpected_column", F.lit(1))
-try:
-    bad_df.write.format("delta").mode("append").saveAsTable(TPFX + "request_quality")
-    summary["schema_enforcement"] = {"rejected": False}
-except Exception as e:
-    summary["schema_enforcement"] = {"rejected": True, "error_class": type(e).__name__, "message": str(e)[:300]}
-summary["rows_after_rejected_append"] = spark.table(TPFX + "request_quality").count()
+before = spark.table(TPFX + "request_quality").count()
+probes = {}
+extra = spark.table(TPFX + "request_quality").limit(1).withColumn("unexpected_column", F.lit(1))
+badtype = spark.table(TPFX + "request_quality").limit(1).withColumn("n_reasons", F.lit("not-a-number"))
+for label, df in [("extra_column", extra), ("incompatible_type", badtype)]:
+    try:
+        df.write.format("delta").mode("append").saveAsTable(TPFX + "request_quality")
+        probes[label] = {"rejected": False}
+    except Exception as e:
+        msg = str(e)
+        probes[label] = {"rejected": True, "error_class": type(e).__name__,
+                         "error_code": msg.split("]")[0].lstrip("[") if msg.startswith("[") else msg[:60],
+                         "message": msg[:240]}
+after = spark.table(TPFX + "request_quality").count()
+summary["schema_enforcement"] = {"probes": probes, "rows_before": before, "rows_after": after,
+                                 "rejected": all(p["rejected"] for p in probes.values()) and before == after}
 
 # COMMAND ----------
 

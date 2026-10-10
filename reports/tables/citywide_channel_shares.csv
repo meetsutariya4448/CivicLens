@@ -1,4 +1,4 @@
 analysis_id,channel,n_requests,share_of_all_recorded
-civiclens_heat2024_v1,ONLINE,122012.0,0.46085741265344665
-civiclens_heat2024_v1,MOBILE,49202.0,0.18584324834749763
 civiclens_heat2024_v1,PHONE,93536.0,0.3532993389990557
+civiclens_heat2024_v1,MOBILE,49202.0,0.18584324834749763
+civiclens_heat2024_v1,ONLINE,122012.0,0.46085741265344665

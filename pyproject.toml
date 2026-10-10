@@ -24,7 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 cloud = [
-    "boto3>=1.40,<2",
+    "boto3[crt]>=1.40,<2",   # crt needed for `aws login` credential provider
     "databricks-sdk>=0.150,<0.152",
 ]
 dev = [

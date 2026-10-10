@@ -143,6 +143,8 @@ def main(argv=None):
     a.add_argument("--limit-partitions", type=int, default=None)
     a.add_argument("--cutoff-file", default=None)
     sub.add_parser("engineering")
+    al = sub.add_parser("all")
+    al.add_argument("--skip-engineering", action="store_true")
     args = p.parse_args(argv)
     if args.stage == "smoke":
         from civiclens.smoke import run_smoke
@@ -153,6 +155,8 @@ def main(argv=None):
         stage_acquire(args)
     elif args.stage == "engineering":
         stage_engineering(args)
+    elif args.stage == "all":
+        stage_all(args)
 
 
 
@@ -192,6 +196,44 @@ def stage_engineering(args) -> dict:
                                                    "occurrence_identity", "total_s", "children_max_rss_mb"]}, indent=1))
     print(json.dumps(ev["duckdb"], indent=1, default=str))
     return ev
+
+
+
+def stage_all(args) -> dict:
+    """Regenerate every analysis output from the frozen inputs (no network access)."""
+    from civiclens.quality import build_source_pages
+    from civiclens.reporting import build_figures, build_tableau_exports
+    from civiclens.simulate import run_all
+    from civiclens.smoke import run_smoke
+    from civiclens.study import export_public_tables, run_main_study, run_recent_study, run_sensitivities
+    from civiclens.tableau import write_twb
+    from civiclens.config import TABLES
+    t0 = time.perf_counter()
+    log = {}
+    log["smoke"] = run_smoke()["passed"]
+    for p in sorted((PRIVATE / "manifests").iterdir()):
+        if (p / "manifest.json").exists():
+            build_source_pages(p.name)
+    r = run_main_study()
+    log["main"] = {"checks": r["pipeline_checks"], "runtime_s": r["runtime_s"]}
+    log["sensitivities"] = run_sensitivities()
+    log["recent"] = run_recent_study()["n"]
+    from civiclens.cohorts import load_table, spec_main
+    snap = sorted(x.name for x in (PRIVATE / "manifests").iterdir() if x.name.startswith("heat2024_"))[-1]
+    spec = spec_main(snap)
+    for n in ("borough_rates", "citywide_channel_shares", "rate_geography_coverage"):
+        load_table(spec, n, private=False).to_csv(TABLES / f"{n}.csv", index=False)
+    log["public_tables"] = export_public_tables()
+    run_all().to_csv(TABLES / "simulation_diagnostics.csv", index=False)
+    log["tableau_exports"] = build_tableau_exports()
+    log["twb"] = write_twb()["marks"]
+    log["figures"] = len(build_figures())
+    if not args.skip_engineering:
+        log["engineering_all_identical"] = stage_engineering(args)["parity"]["all_identical"]
+    log["seconds"] = round(time.perf_counter() - t0, 1)
+    _log_stage("all", log)
+    print(json.dumps(log, indent=1, default=str))
+    return log
 
 
 if __name__ == "__main__":

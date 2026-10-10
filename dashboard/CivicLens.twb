@@ -294,7 +294,7 @@
         <rows>[federated.volume_composition].[none:created_month:nk]</rows>
         <cols>[federated.volume_composition].[sum:n:qk]</cols>
       </table>
-      <simple-id uuid='{00000000-0000-0000-0000-665268212323}' />
+      <simple-id uuid='{00000000-0000-0000-0000-141864931855}' />
     </worksheet>
     <worksheet name="2 Survival curves">
       <layout-options>
@@ -346,7 +346,7 @@
         <rows>[federated.closure_curves].[min:pct_not_closed:qk]</rows>
         <cols>[federated.closure_curves].[none:time_days:qk]</cols>
       </table>
-      <simple-id uuid='{00000000-0000-0000-0000-108788968122}' />
+      <simple-id uuid='{00000000-0000-0000-0000-969541998096}' />
     </worksheet>
     <worksheet name="3 Closure metrics">
       <layout-options>
@@ -406,7 +406,7 @@
         <rows>[federated.closure_metrics].[none:group_id:nk]</rows>
         <cols>[federated.closure_metrics].[min:lo:qk]</cols>
       </table>
-      <simple-id uuid='{00000000-0000-0000-0000-047247753763}' />
+      <simple-id uuid='{00000000-0000-0000-0000-200632646842}' />
     </worksheet>
     <worksheet name="4 Raw vs standardized">
       <layout-options>
@@ -457,7 +457,7 @@
         <rows>([federated.comparison_metrics].[none:contrast_label:nk] / [federated.comparison_metrics].[none:raw_or_standardized:nk])</rows>
         <cols>[federated.comparison_metrics].[min:ci95_lo:qk]</cols>
       </table>
-      <simple-id uuid='{00000000-0000-0000-0000-270348649207}' />
+      <simple-id uuid='{00000000-0000-0000-0000-559981000712}' />
     </worksheet>
     <worksheet name="5 Rates and quality">
       <layout-options>
@@ -496,7 +496,7 @@
         <rows>[federated.borough_rates_quality].[none:borough:nk]</rows>
         <cols>[federated.borough_rates_quality].[sum:rate_per_1000:qk]</cols>
       </table>
-      <simple-id uuid='{00000000-0000-0000-0000-272473581607}' />
+      <simple-id uuid='{00000000-0000-0000-0000-049682836133}' />
     </worksheet>
     <worksheet name="5b Data quality">
       <layout-options>
@@ -537,7 +537,7 @@
         <rows>([federated.quality_summary].[none:item:nk] / [federated.quality_summary].[none:unit:nk])</rows>
         <cols></cols>
       </table>
-      <simple-id uuid='{00000000-0000-0000-0000-703357955440}' />
+      <simple-id uuid='{00000000-0000-0000-0000-997832543179}' />
     </worksheet>
   </worksheets>
   <dashboards>

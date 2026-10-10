@@ -1,5 +1,5 @@
 {
-  "started_utc": "2026-10-10T16:31:17.242501+00:00",
+  "started_utc": "2026-10-10T19:31:36.702221+00:00",
   "python": "3.12.15",
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "machine": "arm64",
@@ -16,7 +16,7 @@
     "spark_duckdb_sql_parity": true
   },
   "java_version": "openjdk version \"17.0.20.1\" 2026-08-18",
-  "spark_startup_s": 2.956,
+  "spark_startup_s": 2.377,
   "spark_version": "4.0.4",
   "dst_fixture": {
     "0001": "ok",
@@ -36,6 +36,6 @@
       5
     ]
   },
-  "finished_utc": "2026-10-10T16:31:24.238608+00:00",
+  "finished_utc": "2026-10-10T19:31:43.236734+00:00",
   "passed": true
 }
