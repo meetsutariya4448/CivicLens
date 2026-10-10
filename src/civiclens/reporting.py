@@ -420,6 +420,8 @@ def build_tableau_exports() -> dict:
     for _, r in c[c.group == "diff"].iterrows():
         sc = 1 if r.metric == "RMST30" else 100
         cv = cov[cov.comparison_id == r.comparison_id].set_index("group_id")["coverage"]
+        comp_def = next(c for c in cfg["comparisons"]["primary"] if c["id"] == r.comparison_id)
+        ga, gb = comp_def["group_a"], comp_def["group_b"]   # explicit labels, never row position
         crow.append({"analysis_id": aid, "preset_id": "P2_BOROUGH" if r.comparison_id.startswith("borough") else "P3_CHANNEL",
                      "contrast_id": r.comparison_id,
                      "contrast_label": "Bronx − Brooklyn" if r.comparison_id.startswith("borough") else "Phone − Online",
@@ -431,8 +433,9 @@ def build_tableau_exports() -> dict:
                      "block4_lo": (r.block4_95_lo * sc) if pd.notna(r.block4_95_lo) else np.nan,
                      "block4_hi": (r.block4_95_hi * sc) if pd.notna(r.block4_95_hi) else np.nan,
                      "block4_status": r.block4_95_status,
-                     "coverage_group_a": cv.iloc[0] if r.estimate_type == "standardized" else 1.0,
-                     "coverage_group_b": cv.iloc[1] if r.estimate_type == "standardized" else 1.0,
+                     "group_a": ga, "group_b": gb,
+                     "coverage_group_a": cv.loc[ga] if r.estimate_type == "standardized" else 1.0,
+                     "coverage_group_b": cv.loc[gb] if r.estimate_type == "standardized" else 1.0,
                      "weighting_id": "frozen pooled supported-cell weights (SAP-v1.0 addendum)" if r.estimate_type == "standardized" else "own group mix"})
     pd.DataFrame(crow).to_csv(out / "comparison_metrics.csv", index=False)
     # rates + quality

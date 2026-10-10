@@ -1,0 +1,56 @@
+file,status,max_abs_diff
+reports/tables/acquisition_summary.csv,byte-identical,0.0
+reports/tables/borough_rates.csv,equal (row order normalized),0.0
+reports/tables/cell_support.csv,equal (row order normalized),0.0
+reports/tables/citywide_channel_shares.csv,byte-identical,0.0
+reports/tables/comparison_cells.csv,byte-identical,0.0
+reports/tables/comparison_coverage.csv,equal (row order normalized),0.0
+reports/tables/comparison_metrics.csv,equal within tolerance (row order normalized),8.881784197001252e-16
+reports/tables/comparison_status.csv,equal (row order normalized),0.0
+reports/tables/exclusion_flow.csv,byte-identical,0.0
+reports/tables/geo_dim_checks.csv,equal (row order normalized),0.0
+reports/tables/geo_join_qa.csv,equal (row order normalized),0.0
+reports/tables/group_metrics.csv,equal within tolerance (row order normalized),5.773159728050814e-15
+reports/tables/km_curves.csv,byte-identical,0.0
+reports/tables/km_week_bootstrap_bands.csv,byte-identical,0.0
+reports/tables/label_domains.csv,equal (row order normalized),0.0
+reports/tables/mature_identity_checks.csv,byte-identical,0.0
+reports/tables/qa_rollup.csv,equal (row order normalized),0.0
+reports/tables/rate_checks.csv,equal (row order normalized),0.0
+reports/tables/rate_geography_coverage.csv,byte-identical,0.0
+reports/tables/recent_cohort_curve.csv,byte-identical,0.0
+reports/tables/recent_cohort_exclusion_flow.csv,byte-identical,0.0
+reports/tables/recent_cohort_metrics.csv,equal within tolerance (row order normalized),4.440892098500626e-16
+reports/tables/recent_cohort_risk_table.csv,byte-identical,0.0
+reports/tables/reconciliation_checks.csv,equal (row order normalized),0.0
+reports/tables/reference_weights.csv,equal (row order normalized),0.0
+reports/tables/risk_set_checks.csv,equal (row order normalized),0.0
+reports/tables/risk_table.csv,byte-identical,0.0
+reports/tables/sens_civil_vs_utc.csv,byte-identical,0.0
+reports/tables/sens_conflict_alternatives.csv,byte-identical,0.0
+reports/tables/sens_contrast_bounds.csv,byte-identical,0.0
+reports/tables/sens_date_only.csv,byte-identical,0.0
+reports/tables/sens_high_volume_weeks.csv,equal within tolerance (row order normalized),4.440892098500626e-16
+reports/tables/sens_maturity.csv,byte-identical,0.0
+reports/tables/sens_quarterly.csv,byte-identical,0.0
+reports/tables/sens_unknown_timing_bounds.csv,byte-identical,0.0
+reports/tables/simulation_diagnostics.csv,byte-identical,0.0
+reports/tables/standardized_curves.csv,equal within tolerance (row order normalized),4.440892098500626e-16
+reports/tables/volume_composition.csv,byte-identical,0.0
+reports/tables/weekly_volume.csv,byte-identical,0.0
+dashboard/data/borough_rates_quality.csv,equal (row order normalized),0.0
+dashboard/data/closure_curves.csv,equal within tolerance (row order normalized),4.263256414560601e-14
+dashboard/data/closure_metrics.csv,equal within tolerance (row order normalized),5.773159728050814e-15
+dashboard/data/comparison_metrics.csv,FAIL: coverage_group_a beyond tolerance,0.0004222269864405659
+dashboard/data/quality_summary.csv,byte-identical,0.0
+dashboard/data/reporting_manifest.csv,byte-identical,0.0
+dashboard/data/risk_table.csv,byte-identical,0.0
+dashboard/data/volume_composition.csv,byte-identical,0.0
+reports/figures/fig1_volume_composition.png,byte-identical,
+reports/figures/fig2_km_curves.png,byte-identical,
+reports/figures/fig3_closure_metrics.png,byte-identical,
+reports/figures/fig4_raw_vs_standardized.png,byte-identical,
+reports/figures/fig5_rates_quality.png,byte-identical,
+reports/figures/fig6_recent_censoring.png,byte-identical,
+reports/figures/fig7_simulation_coverage.png,byte-identical,
+dashboard/CivicLens.twb,FAIL: differs,

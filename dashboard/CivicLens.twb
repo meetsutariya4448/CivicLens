@@ -145,9 +145,11 @@
             <column datatype='real' name="block4_lo" ordinal='13' />
             <column datatype='real' name="block4_hi" ordinal='14' />
             <column datatype='string' name="block4_status" ordinal='15' />
-            <column datatype='real' name="coverage_group_a" ordinal='16' />
-            <column datatype='real' name="coverage_group_b" ordinal='17' />
-            <column datatype='string' name="weighting_id" ordinal='18' />
+            <column datatype='string' name="group_a" ordinal='16' />
+            <column datatype='string' name="group_b" ordinal='17' />
+            <column datatype='real' name="coverage_group_a" ordinal='18' />
+            <column datatype='real' name="coverage_group_b" ordinal='19' />
+            <column datatype='string' name="weighting_id" ordinal='20' />
           </columns>
         </relation>
       </connection>
@@ -168,6 +170,8 @@
       <column datatype='real' name="[block4_lo]" role='measure' type='quantitative' />
       <column datatype='real' name="[block4_hi]" role='measure' type='quantitative' />
       <column datatype='string' name="[block4_status]" role='dimension' type='nominal' />
+      <column datatype='string' name="[group_a]" role='dimension' type='nominal' />
+      <column datatype='string' name="[group_b]" role='dimension' type='nominal' />
       <column datatype='real' name="[coverage_group_a]" role='measure' type='quantitative' />
       <column datatype='real' name="[coverage_group_b]" role='measure' type='quantitative' />
       <column datatype='string' name="[weighting_id]" role='dimension' type='nominal' />
