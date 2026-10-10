@@ -22,4 +22,6 @@ Presets (`reporting_manifest.csv`): `P1_ALL_2024`, `P2_BOROUGH`, `P3_CHANNEL`, `
 4. Save as packaged workbook: **File → Save As… → `dashboard/CivicLens.twbx`**.
 5. Export previews: **Dashboard → Export Image…** → `dashboard/previews/dashboard.png`; optionally each sheet via **Worksheet → Export → Image…** into `dashboard/previews/`.
 
-Until these steps are done, the workbook is an unverified generated file and the Tableau gate is not complete. Static versions of all five views exist as report figures in `reports/figures/`.
+**Status (2026-10-10):** done. Tableau Public 2026.2.3 opened the workbook after the XML/extract repairs, the packaged `CivicLens.twbx` was saved, and its six embedded Hyper extracts were verified cell-for-cell against `data/*.csv` (`artifacts/tableau_twbx_inspection.json`). This build has no Export Image / Copy Image / Print-to-PDF, so the preview `previews/dashboard_screen_capture.png` is a macOS screen capture of the rendered dashboard. Before any publication: remove the absolute local `directory=` paths and fix cosmetic items (point labels, axis titles, panel-1 legend). Static versions of all views are in `reports/figures/`.
+
+Note: Tableau Public requires extracts, so `write_twb()` also writes `data/extracts/*.hyper` (Hyper API pinned in `requirements.lock`).

@@ -25,7 +25,7 @@ Read next: [executive memo](reports/executive_memo.md) · [technical report](rep
 | Local PySpark 4.0.4 | 3,456,770 all-311 2024 requests: raw-JSON ingest → canonical/quality/cohort → month-partitioned Parquet | Row-level parity with DuckDB on 9 tables; DuckDB was 6× faster on the full pipeline |
 | AWS S3 (approved, $1 ceiling) | 848 objects / 125.6 MB with SHA-256 integrity, least-privilege checks, then full deletion | Cost estimated ≈ $0.005; bill pending AWS lag |
 | Databricks Free Edition | S3-downloaded files → managed volume → same Spark code on serverless → 8 managed Delta tables; schema enforcement, idempotency, history | Exact parity with local Spark on 3.46M rows |
-| Tableau Desktop Public Edition | Five-panel local workbook over aggregate CSVs | Generated and grain-validated; **opening in Tableau still pending** |
+| Tableau Public 2026.2.3 (Desktop) | Five-panel local workbook; packaged `.twbx` with six Hyper extracts of the aggregate CSVs | Extracts equal source tables cell-for-cell; full dashboard rendered ([preview](dashboard/previews/dashboard_screen_capture.png), screen capture); not published |
 | Reproduction | Fresh clone + new venv from `requirements.lock` + frozen inputs | 47 outputs byte-identical, 7 within 4.3e-14 |
 
 ## Quick start

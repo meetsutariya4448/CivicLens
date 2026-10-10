@@ -35,4 +35,4 @@ Closure isn't repair. Current records can't recover reopenings. Standardization 
 
 ## Tools
 
-Python 3.12, DuckDB, PySpark 4.0, lifelines, pandas, Matplotlib, pytest, AWS S3 (boto3), Databricks Free Edition with Delta Lake, Tableau Desktop Public Edition (workbook generated; verification pending), Git.
+Python 3.12, DuckDB, PySpark 4.0, lifelines, pandas, Matplotlib, pytest, AWS S3 (boto3), Databricks Free Edition with Delta Lake, Tableau Public desktop (local packaged workbook with Hyper extracts; unpublished), Git.

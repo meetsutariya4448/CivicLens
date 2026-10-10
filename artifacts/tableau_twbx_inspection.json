@@ -74,5 +74,28 @@
  "absolute_user_paths": 6,
  "source_build": "2026.2.3 (20262.26.0912.1023)",
  "version": "18.1",
- "twbx_sha256": "7911a105da68a0e90db5bef8b8e5cf39812059af706ac300eacb2d168aa9f79c"
+ "twbx_sha256": "7911a105da68a0e90db5bef8b8e5cf39812059af706ac300eacb2d168aa9f79c",
+ "preview": {
+  "file": "dashboard/previews/dashboard_screen_capture.png",
+  "pixels": "2560x1440",
+  "sha256": "6d6f611149f50533439612a958906bf859707caad2556d95464b2965942f8305",
+  "kind": "macOS screen capture of Tableau Public 2026.2.3 rendering the full 1600x1300 dashboard (copied from the user's Desktop; original left in place)",
+  "why_not_native_export": "Tableau Public 2026.2.3 build offered no Dashboard > Export Image, Copy Image or Print to PDF route (user-confirmed)",
+  "reviewed_against_tables": {
+   "volume_SUM_n": "264,613 = published suppressed composition total",
+   "panels_rendered": 6,
+   "rmst_borough_intervals": "match group_metrics week-bootstrap intervals",
+   "contrasts": "match comparison_metrics final95",
+   "rates": "match borough_rates",
+   "quality_table": "matches quality_summary"
+  },
+  "privacy": "no request-level values, keys, addresses or timestamps visible",
+  "cosmetic_issues": [
+   "point-estimate labels not displayed on Gantt interval bars",
+   "default axis titles (e.g. 'Min. lo')",
+   "no channel legend on dashboard panel 1",
+   "a selection highlight was active in panel 4 during capture"
+  ]
+ },
+ "gate": "PASS: Tableau opened the workbook, rendered all panels, saved a packaged .twbx whose six extracts equal the reviewed aggregates; preview is a screen capture (no native image export in this build); not published."
 }
