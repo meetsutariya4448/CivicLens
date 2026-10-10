@@ -26,7 +26,7 @@ Read next: [executive memo](reports/executive_memo.md) · [technical report](rep
 | AWS S3 (approved, $1 ceiling) | 848 objects / 125.6 MB with SHA-256 integrity, least-privilege checks, then full deletion | Cost estimated ≈ $0.005; bill pending AWS lag |
 | Databricks Free Edition | S3-downloaded files → managed volume → same Spark code on serverless → 8 managed Delta tables; schema enforcement, idempotency, history | Exact parity with local Spark on 3.46M rows |
 | Tableau Public 2026.2.3 (Desktop) | Five-panel local workbook; packaged `.twbx` with six Hyper extracts of the aggregate CSVs | Extracts equal source tables cell-for-cell; full dashboard rendered ([preview](dashboard/previews/dashboard_screen_capture.png), screen capture); not published |
-| Reproduction | Fresh clone + new venv from `requirements.lock` + frozen inputs | 47 outputs byte-identical, 7 within 4.3e-14 |
+| Reproduction | Fresh clone + new venv from `requirements.lock` + frozen inputs | 49 outputs byte-identical, 6 within floating tolerance |
 
 ## Quick start
 
@@ -34,7 +34,7 @@ Read next: [executive memo](reports/executive_memo.md) · [technical report](rep
 brew install uv openjdk@17
 uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip sync requirements.lock && VIRTUAL_ENV=.venv uv pip install -e . --no-deps
 .venv/bin/python -m civiclens.run smoke          # environment checks
-.venv/bin/python -m pytest -q                    # 83 tests (integration tests skip without private data)
+.venv/bin/python -m pytest -q                    # 88 tests (integration/platform tests skip without private evidence)
 .venv/bin/python -m civiclens.run all            # regenerate everything from frozen inputs
 ```
 

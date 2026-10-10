@@ -83,3 +83,21 @@ The user saved `dashboard/CivicLens.twbx` from Tableau Public 2026.2.3 (source-b
 ## Tableau preview (2026-10-10 ~22:45 UTC)
 
 Tableau Public 2026.2.3 offered no Dashboard → Export Image, Copy Image or Print-to-PDF route. With the user's agreement the preview is a macOS screen capture of Tableau's own rendering of the full 1600 × 1300 dashboard (`dashboard/previews/dashboard_screen_capture.png`, 2560 × 1440, copied from the user's Desktop). Reviewed against the tables: all six panels render; panel 1 status bar `SUM(n) = 264,613` equals the published (suppressed) composition total; interval, contrast, rate and quality values match their CSVs; nothing request-level is visible. Cosmetic items (missing point labels on interval bars, default axis titles, no channel legend on the dashboard, an active selection highlight) are recorded, not fixed, because the user asked to preserve the current workbook. Tableau gate: PASS for local workbook, packaged extracts and reviewed preview; publication not performed.
+
+## Phases 3–5 summary (2026-10-10, UTC)
+
+| Time | Step | Outcome |
+|---|---|---|
+| 17:05–17:40 | Estimators + known-truth tests | 26 survival/standardization/bootstrap tests (1 fixture error corrected). Real data: SQL/Python risk sets identical; lifelines parity ≤ 2.1e-13; mature identities hold; expanded-row vs sufficient-statistic replicates ≤ 4.7e-14 |
+| 17:40–18:00 | Primary contrasts, sensitivities, recent cohort, rates, simulation | Results in `reports/tables`; invalid-replicate mask scope bug fixed (D08); recent-cohort rule fixed before analysis (D07); informative-censoring scenario strengthened (synthetic design only) |
+| 18:00–18:20 | Figures | 7 figures; visual review fixed caption overlap, gridlines, clipped labels |
+| 18:20–18:45 | Local PySpark engineering | 3,456,770 rows; Spark ingest = Python loader; 9 tables identical to DuckDB; matched benchmark (DuckDB faster on all workloads); Databricks-portable refactor (`_metadata.file_path`, lazy config) re-verified |
+| 18:45–18:55 | AWS plan → approval | Plan rev. 1 approved, then revised at user request to $1 ceiling, no billing APIs, root-for-admin-only with an IAM-user operator (root cannot assume roles); cleanup hardened per user conditions; approved |
+| 18:55 | S3 attempt #1 | Failed at first STS client (`botocore[crt]` missing for `aws login`); no resources created (CLI-verified); cleanup crash on client creation fixed and tested |
+| 18:57–19:06 | S3 round trip | 848 objects / 125.6 MB; S3 SHA-256 validated; re-download 0 mismatches; 4 expected denials + anonymous 403; bucket/objects/key/policy/user deleted, verified by SDK and CLI |
+| 19:08–19:16 | Databricks smoke | Schema + managed volume created; 371 files / 5.39 MB uploaded from the S3-downloaded copy; serverless job SUCCESS (DBR 19.9.x Photon, Spark 4.2.0); exact parity with local Spark |
+| 19:16–19:27 | Databricks full | 371 files / 100.4 MB; 3,456,770 rows → 8 managed Delta tables; schema probes rejected (DELTA_METADATA_MISMATCH, CAST_INVALID_INPUT); idempotent rebuild 0-row difference; exact parity |
+| 19:30–20:10 | Test layers + reproduction | test_data/test_sql/test_pipeline/test_platform; reproduction attempts #1–#3 (fixes logged above) |
+| 20:10–21:30 | Reports and number audit | Closed-only comparator bug found and fixed (D12); 35/35 claims audited |
+| 21:30–22:50 | Tableau | Parallel-session XML/extract repairs preserved; `.twbx` inspected; preview capture reviewed |
+| 22:55 | Final clean reproduction | Commit `e2d58b7`: 49 byte-identical, 6 within tolerance, engine parity |

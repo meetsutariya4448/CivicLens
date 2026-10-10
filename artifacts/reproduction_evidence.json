@@ -20,6 +20,20 @@
  "attempts": [
   "#1 FAIL JVM heap reuse (fixed)",
   "#2 PASS values; exposed nondeterministic export order, randomized workbook ids and a coverage-label bug (fixed)",
-  "#3 PASS (this record)"
- ]
+  "#3 PASS (this record)",
+  "#4 PASS final (commit e2d58b7, after Tableau repairs and comparator fix)"
+ ],
+ "final": {
+  "clone_commit": "e2d58b7",
+  "wall_seconds": 263.2,
+  "status_counts": {
+   "byte-identical": 49,
+   "equal within tolerance (row order normalized)": 6,
+   "identical (path-normalized)": 1
+  },
+  "max_abs_numeric_diff": 5.684341886080803e-14,
+  "engineering_all_identical": true,
+  "tests_in_clone": "84 passed, 4 skipped (private S3/Databricks/inventory/benchmark evidence not copied)",
+  "hyper_extracts": "regenerated in the clone with cell-multiset parity to the identical CSVs"
+ }
 }

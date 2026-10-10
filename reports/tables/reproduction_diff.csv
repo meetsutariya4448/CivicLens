@@ -3,14 +3,15 @@ reports/tables/acquisition_summary.csv,byte-identical,0.0
 reports/tables/borough_rates.csv,byte-identical,0.0
 reports/tables/cell_support.csv,byte-identical,0.0
 reports/tables/citywide_channel_shares.csv,byte-identical,0.0
+reports/tables/claim_audit.csv,byte-identical,0.0
 reports/tables/comparison_cells.csv,byte-identical,0.0
 reports/tables/comparison_coverage.csv,byte-identical,0.0
-reports/tables/comparison_metrics.csv,equal within tolerance (row order normalized),1.7763568394002505e-15
+reports/tables/comparison_metrics.csv,equal within tolerance (row order normalized),8.881784197001252e-16
 reports/tables/comparison_status.csv,byte-identical,0.0
 reports/tables/exclusion_flow.csv,byte-identical,0.0
 reports/tables/geo_dim_checks.csv,byte-identical,0.0
 reports/tables/geo_join_qa.csv,byte-identical,0.0
-reports/tables/group_metrics.csv,equal within tolerance (row order normalized),2.6645352591003757e-15
+reports/tables/group_metrics.csv,equal within tolerance (row order normalized),2.220446049250313e-15
 reports/tables/km_curves.csv,byte-identical,0.0
 reports/tables/km_week_bootstrap_bands.csv,byte-identical,0.0
 reports/tables/label_domains.csv,byte-identical,0.0
@@ -20,7 +21,7 @@ reports/tables/rate_checks.csv,byte-identical,0.0
 reports/tables/rate_geography_coverage.csv,byte-identical,0.0
 reports/tables/recent_cohort_curve.csv,byte-identical,0.0
 reports/tables/recent_cohort_exclusion_flow.csv,byte-identical,0.0
-reports/tables/recent_cohort_metrics.csv,equal within tolerance (row order normalized),2.220446049250313e-16
+reports/tables/recent_cohort_metrics.csv,byte-identical,0.0
 reports/tables/recent_cohort_risk_table.csv,byte-identical,0.0
 reports/tables/reconciliation_checks.csv,byte-identical,0.0
 reports/tables/reference_weights.csv,byte-identical,0.0
@@ -35,12 +36,12 @@ reports/tables/sens_maturity.csv,byte-identical,0.0
 reports/tables/sens_quarterly.csv,byte-identical,0.0
 reports/tables/sens_unknown_timing_bounds.csv,byte-identical,0.0
 reports/tables/simulation_diagnostics.csv,byte-identical,0.0
-reports/tables/standardized_curves.csv,equal within tolerance (row order normalized),4.440892098500626e-16
+reports/tables/standardized_curves.csv,equal within tolerance (row order normalized),5.551115123125783e-16
 reports/tables/volume_composition.csv,byte-identical,0.0
 reports/tables/weekly_volume.csv,byte-identical,0.0
 dashboard/data/borough_rates_quality.csv,byte-identical,0.0
-dashboard/data/closure_curves.csv,equal within tolerance (row order normalized),4.263256414560601e-14
-dashboard/data/closure_metrics.csv,equal within tolerance (row order normalized),2.6645352591003757e-15
+dashboard/data/closure_curves.csv,equal within tolerance (row order normalized),5.684341886080802e-14
+dashboard/data/closure_metrics.csv,equal within tolerance (row order normalized),2.220446049250313e-15
 dashboard/data/comparison_metrics.csv,equal within tolerance (row order normalized),3.9968028886505635e-14
 dashboard/data/quality_summary.csv,byte-identical,0.0
 dashboard/data/reporting_manifest.csv,byte-identical,0.0
