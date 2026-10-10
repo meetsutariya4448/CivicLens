@@ -173,3 +173,13 @@ def test_recorded_results_reconcile_with_tables():
     prim = c[c.primary_contrast]
     assert len(prim) == 2 and prim["bonf975_lo"].notna().all()
     assert ((prim["bonf975_lo"] <= prim["final95_lo"]) & (prim["bonf975_hi"] >= prim["final95_hi"])).all()
+
+
+@pytest.mark.integration
+def test_numerical_claims_match_artifacts():
+    from civiclens.config import PRIVATE
+    if not (PRIVATE / "benchmark.json").exists():
+        pytest.skip("private evidence not present")
+    from civiclens.audit import run_audit
+    d = run_audit()
+    assert d["pass"].all(), d[~d["pass"]][["doc", "quoted_text"]].to_dict("records")
