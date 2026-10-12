@@ -15,7 +15,7 @@ City dashboards often report "average days to close" over closed requests. For a
 
 ## Findings
 
-* 98.9% of requests were recorded closed within 30 days. RMST30 was 2.06 days, against 1.74 days for a closed-only mean.
+* 98.9% of requests were recorded closed within 30 days. RMST30 was 2.06 days; the closed-only mean was 1.74 days with durations capped at 30 (1.77 days unrestricted), a different estimand that leaves out open requests.
 * Bronx − Brooklyn: −0.68 days standardized (raw −0.71). Case mix doesn't explain the gap.
 * Phone − Online: +0.42 days raw, +0.19 standardized. Mostly case mix.
 * Reported-request rates ranged from 5.8 to 68.0 per 1,000 residents. That reflects reporting, not need.

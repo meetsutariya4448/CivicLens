@@ -8,7 +8,7 @@ Each claim that may appear in the README, memo, report, resume drafts or intervi
 | C02 | Full-cohort identity audit | 264,750 distinct keys; 0 rejects/conflicts/redundancies | `reconciliation_checks.csv`, `qa_rollup.csv` | Exclusive occurrence accounting | validated |
 | C03 | Nine SQL designs with grain/cardinality checks | 13 reconciliation checks pass; 0 risk-set violations; join conservation | `sql/01–09`, `tests/test_sql.py` | DuckDB 1.5.6 | validated |
 | C04 | Overall recorded closure | F(30) 98.86% (98.18–99.41); RMST30 2.06 d (1.82–2.28); median 1.54 d | `group_metrics.csv` | KM; paired week bootstrap 5,000 draws | validated |
-| C05 | Closed-only average understates time without closure | 1.74 d vs RMST30 2.06 d | `group_metrics.csv` | Different estimand; open requests excluded | validated |
+| C05 | Closed-only means answer a different question than RMST30 | Closed-only mean capped at 30 d: 1.74 d (n = 261,728 closures); unrestricted closed-only: 1.77 d; RMST30: 2.06 d (n = 264,692, 2,964 open contribute 30 d) | `group_metrics.csv` | Different estimand; open requests excluded | validated |
 | C06 | Bronx − Brooklyn standardized RMST30 | −0.68 d (95% −0.87, −0.51; 97.5% Bonf −0.89, −0.49); raw −0.71 | `comparison_metrics.csv` | Fixed pooled weights, 24/24 cells, 100% coverage; observational | validated |
 | C07 | PHONE − ONLINE standardized RMST30 | +0.19 d (95% 0.08, 0.28; 97.5% Bonf 0.06, 0.29); raw +0.42 | `comparison_metrics.csv` | 37/40 cells, coverage ≥ 99.86%; observational | validated |
 | C08 | Mature-cohort identities verified | max |KM − empirical| 6.9e-13 over 9 groups | `mature_identity_checks.csv` | No censoring before day 30 | validated |

@@ -10,7 +10,7 @@
 
 ## Three findings
 
-1. **Recorded closure is fast and nearly complete.** 98.9% of requests were recorded closed within 30 days (95% interval 98.2–99.4%); the median was 1.5 days. Within the first 30 days a request spent on average **2.06 days** without a closure marker (RMST30; 95% interval 1.82–2.28). A "closed requests only" average gives 1.74 days because it silently drops the 2,964 requests still open — report RMST30 or closure-by-day-N with the open count instead.
+1. **Recorded closure is fast and nearly complete.** 98.9% of requests were recorded closed within 30 days (95% interval 98.2–99.4%); the median was 1.5 days. Within the first 30 days a request spent on average **2.06 days** without a closure marker (RMST30; 95% interval 1.82–2.28). An average over closed requests only answers a different question — 1.74 days with durations capped at 30 days (1.77 days unrestricted) — because it leaves out the 2,964 requests still open; report RMST30 or closure-by-day-N with the open count instead.
 
 2. **Bronx requests were recorded closed faster than Brooklyn requests, and case mix does not explain it.** After holding the mix of descriptor, season and channel fixed, Bronx requests had **0.68 fewer days** without a recorded closure (97.5% Bonferroni interval 0.49–0.89 days). Raw and adjusted differences are almost the same. This is an observed difference in records, not evidence of better service or of discrimination.
 

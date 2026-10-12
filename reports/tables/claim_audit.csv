@@ -2,8 +2,9 @@ doc,quoted_text,artifact_value,decimals,rounded_artifact_value,text_present,valu
 README.md,98.9% within 30 days,98.85640669155028,1,98.9,True,True,True
 README.md,**RMST30 = 2.06 days**,2.0564039284689906,2,2.06,True,True,True
 README.md,(1.82–2.28),1.8246548306870392,2,1.82,True,True,True
-README.md,says 1.74 days,1.7399501338575136,2,1.74,True,True,True
-README.md,"the 2,964 open requests",2964.0,0,2964.0,True,True,True
+README.md,**1.74 days** with each duration capped at 30 days,1.7399501338575136,2,1.74,True,True,True
+README.md,**1.77 days** unrestricted,1.7707055701098229,2,1.77,True,True,True
+README.md,"the 2,964 requests still open",2964.0,0,2964.0,True,True,True
 README.md,**−0.68 days**,-0.6841964880438951,2,-0.68,True,True,True
 README.md,(97.5% Bonferroni −0.89 to −0.49),-0.8913829528900773,2,-0.89,True,True,True
 README.md,raw −0.71,-0.7133592789401775,2,-0.71,True,True,True

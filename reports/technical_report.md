@@ -109,7 +109,7 @@ The frozen high-volume rule flags three April weeks only because the Q2 median i
 
 ## 7. Operational interpretation and recommendations
 
-1. **Recorded closure is fast and nearly complete** (98.9% by day 30). Averages of closed requests alone understate time-without-closure (1.74 vs 2.06 days) because open requests vanish from them; dashboards should report RMST30 or F(h) with the open count, not closed-only means.
+1. **Recorded closure is fast and nearly complete** (98.9% by day 30). Averages of closed requests alone answer a different question (1.74 days capped at 30, or 1.77 days unrestricted, versus RMST30 of 2.06 days) because open requests vanish from them; dashboards should report RMST30 or F(h) with the open count, not closed-only means.
 2. **The Bronx−Brooklyn gap is not explained by descriptor, season or channel mix.** It is worth a targeted review of how and when closures are recorded in each borough (e.g., inspection scheduling and closure-coding practices), not a ranking of borough performance.
 3. **Most of the PHONE−ONLINE gap is composition.** A small residual (≈0.2 days) remains; before acting, check whether phone intake creates different follow-up paths.
 4. **Fix the data before the dashboard:** investigate the April 11–14, 2024 zero-request run and keep the 58 DST-ambiguous timestamps visible.

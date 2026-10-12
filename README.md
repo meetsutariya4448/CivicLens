@@ -8,7 +8,7 @@ CivicLens is a reproducible observational study of 264,750 HPD `HEAT/HOT WATER` 
 
 ## Results (snapshot 2026-10-10, cutoff 2026-10-09)
 
-* **Recorded closure is fast and nearly complete:** 98.9% within 30 days (95% CI 98.2–99.4%); median 1.5 days; **RMST30 = 2.06 days** (1.82–2.28). A closed-only average says 1.74 days because it silently drops the 2,964 open requests.
+* **Recorded closure is fast and nearly complete:** 98.9% within 30 days (95% CI 98.2–99.4%); median 1.5 days; **RMST30 = 2.06 days** (1.82–2.28). Averaging only the 261,728 recorded closures answers a different question: **1.74 days** with each duration capped at 30 days, or **1.77 days** unrestricted — both leave out the 2,964 requests still open at the cutoff, which RMST30 keeps (each contributes 30 days).
 * **Bronx − Brooklyn (primary):** standardized RMST30 **−0.68 days** (97.5% Bonferroni −0.89 to −0.49); raw −0.71. The observed descriptor/season/channel mix does not explain the gap.
 * **PHONE − ONLINE (primary):** raw +0.42 → standardized **+0.19 days** (97.5% Bonferroni 0.06–0.29). Most of the raw gap is case mix.
 * **Rates:** 5.8 (Staten Island) to 68.0 (Bronx) recorded requests per 1,000 ACS residents. These measure reporting intensity, not need. All five county MOEs are Census controlled-estimate sentinels, so no MOE band is shown.

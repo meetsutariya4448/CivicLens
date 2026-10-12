@@ -6,7 +6,7 @@ Answers use this project's actual results. Numbers come from `reports/tables/` (
 
 ### One minute
 
-"I studied how NYC's housing agency records closure of heat and hot-water complaints, because averages that only include closed requests hide the ones still open. I froze the analysis plan first, then pulled all 264,750 requests from 2024 with reconciled, hashed partitions and verified one row per request with SQL. With Kaplan–Meier and the 30-day restricted mean, recorded closure is fast: 98.9% within 30 days, and RMST30 is 2.06 days. A closed-only average says 1.74 days. My two pre-chosen comparisons used a fixed case mix and a paired week bootstrap. Bronx requests had 0.68 fewer days without a recorded closure than Brooklyn, and adjustment didn't explain it. Most of the phone-vs-online gap was case mix: 0.42 days raw, 0.19 days adjusted. On the engineering side, 3.46 million 2024 records ran through DuckDB, local PySpark and Databricks Delta with exact parity, plus a verified S3 round trip. Closure here is an administrative marker, not a repair, and the differences aren't causal."
+"I studied how NYC's housing agency records closure of heat and hot-water complaints, because averages that only include closed requests hide the ones still open. I froze the analysis plan first, then pulled all 264,750 requests from 2024 with reconciled, hashed partitions and verified one row per request with SQL. With Kaplan–Meier and the 30-day restricted mean, recorded closure is fast: 98.9% within 30 days, and RMST30 is 2.06 days. Averaging closed requests only gives 1.74 days capped at 30 days, or 1.77 unrestricted, because it leaves out the open ones. My two pre-chosen comparisons used a fixed case mix and a paired week bootstrap. Bronx requests had 0.68 fewer days without a recorded closure than Brooklyn, and adjustment didn't explain it. Most of the phone-vs-online gap was case mix: 0.42 days raw, 0.19 days adjusted. On the engineering side, 3.46 million 2024 records ran through DuckDB, local PySpark and Databricks Delta with exact parity, plus a verified S3 round trip. Closure here is an administrative marker, not a repair, and the differences aren't causal."
 
 ### Five minutes
 
@@ -14,7 +14,7 @@ Answers use this project's actual results. Numbers come from `reports/tables/` (
 |---|---|---|
 | 0:00–0:45 | Decision and population: hypothetical HPD analyst; HPD HEAT/HOT WATER 2024; requests ≠ incidents; closure ≠ repair | Memo first paragraph |
 | 0:45–1:30 | Snapshot and grain: 366 day partitions, pre/post counts, SHA-256; 0 duplicate IDs; 58 DST-ambiguous creations quarantined; Apr 11–14 zero-request gap | `exclusion_flow.csv`, fig 1 |
-| 1:30–2:30 | KM/RMST: mature cohort, so KM = empirical (identity verified); RMST30 2.06 vs closed-only 1.74 | Fig 2, fig 3 |
+| 1:30–2:30 | KM/RMST: mature cohort, so KM = empirical (identity verified); RMST30 2.06 vs closed-only 1.74 (capped at 30) / 1.77 (unrestricted) | Fig 2, fig 3 |
 | 2:30–3:20 | Comparisons: support 24/24 and 37/40 cells; raw vs standardized; Bonferroni intervals; block sensitivity; synthetic coverage 92–94% | Fig 4 |
 | 3:20–4:10 | Engineering: Spark/DuckDB parity on 3.46M rows, honest benchmark (DuckDB 6× faster), S3 round trip with denials, Databricks Delta with schema/idempotency tests, clean reproduction | Benchmark + cost ledger |
 | 4:10–5:00 | Recommendation: review closure-recording practice; fix the April gap; get inspection outcomes before talking about repair or equity | Memo recommendations |
