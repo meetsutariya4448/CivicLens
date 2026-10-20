@@ -9,7 +9,7 @@
       <connection class='federated'>
         <named-connections>
           <named-connection caption="volume_composition" name='textscan.volume_composition'>
-            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="volume_composition.csv" password='' server='' />
+            <connection class='textscan' directory="data" filename="volume_composition.csv" password='' server='' />
           </named-connection>
         </named-connections>
         <relation connection='textscan.volume_composition' name="volume_composition.csv" table='[volume_composition#csv]' type='table'>
@@ -35,7 +35,7 @@
       <column datatype='string' name="[analysis_id]" role='dimension' type='nominal' />
       <column datatype='string' name="[preset_id]" role='dimension' type='nominal' />
       <extract count='-1' enabled='true' units='records'>
-        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/volume_composition.hyper" schema='Extract' tablename='Extract'>
+        <connection class='hyper' dbname="data/extracts/volume_composition.hyper" schema='Extract' tablename='Extract'>
           <relation name="volume_composition.csv" table='[Extract].[Extract]' type='table' />
         </connection>
       </extract>
@@ -44,7 +44,7 @@
       <connection class='federated'>
         <named-connections>
           <named-connection caption="closure_curves" name='textscan.closure_curves'>
-            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="closure_curves.csv" password='' server='' />
+            <connection class='textscan' directory="data" filename="closure_curves.csv" password='' server='' />
           </named-connection>
         </named-connections>
         <relation connection='textscan.closure_curves' name="closure_curves.csv" table='[closure_curves#csv]' type='table'>
@@ -80,7 +80,7 @@
       <column datatype='real' name="[pct_not_closed_hi]" role='measure' type='quantitative' />
       <column datatype='real' name="[n_at_risk]" role='measure' type='quantitative' />
       <extract count='-1' enabled='true' units='records'>
-        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/closure_curves.hyper" schema='Extract' tablename='Extract'>
+        <connection class='hyper' dbname="data/extracts/closure_curves.hyper" schema='Extract' tablename='Extract'>
           <relation name="closure_curves.csv" table='[Extract].[Extract]' type='table' />
         </connection>
       </extract>
@@ -89,7 +89,7 @@
       <connection class='federated'>
         <named-connections>
           <named-connection caption="closure_metrics" name='textscan.closure_metrics'>
-            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="closure_metrics.csv" password='' server='' />
+            <connection class='textscan' directory="data" filename="closure_metrics.csv" password='' server='' />
           </named-connection>
         </named-connections>
         <relation connection='textscan.closure_metrics' name="closure_metrics.csv" table='[closure_metrics#csv]' type='table'>
@@ -130,7 +130,7 @@
         <calculation class='tableau' formula="MIN([hi]) - MIN([lo])" />
       </column>
       <extract count='-1' enabled='true' units='records'>
-        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/closure_metrics.hyper" schema='Extract' tablename='Extract'>
+        <connection class='hyper' dbname="data/extracts/closure_metrics.hyper" schema='Extract' tablename='Extract'>
           <relation name="closure_metrics.csv" table='[Extract].[Extract]' type='table' />
         </connection>
       </extract>
@@ -139,7 +139,7 @@
       <connection class='federated'>
         <named-connections>
           <named-connection caption="comparison_metrics" name='textscan.comparison_metrics'>
-            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="comparison_metrics.csv" password='' server='' />
+            <connection class='textscan' directory="data" filename="comparison_metrics.csv" password='' server='' />
           </named-connection>
         </named-connections>
         <relation connection='textscan.comparison_metrics' name="comparison_metrics.csv" table='[comparison_metrics#csv]' type='table'>
@@ -194,7 +194,7 @@
         <calculation class='tableau' formula="MIN([ci95_hi]) - MIN([ci95_lo])" />
       </column>
       <extract count='-1' enabled='true' units='records'>
-        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/comparison_metrics.hyper" schema='Extract' tablename='Extract'>
+        <connection class='hyper' dbname="data/extracts/comparison_metrics.hyper" schema='Extract' tablename='Extract'>
           <relation name="comparison_metrics.csv" table='[Extract].[Extract]' type='table' />
         </connection>
       </extract>
@@ -203,7 +203,7 @@
       <connection class='federated'>
         <named-connections>
           <named-connection caption="borough_rates_quality" name='textscan.borough_rates_quality'>
-            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="borough_rates_quality.csv" password='' server='' />
+            <connection class='textscan' directory="data" filename="borough_rates_quality.csv" password='' server='' />
           </named-connection>
         </named-connections>
         <relation connection='textscan.borough_rates_quality' name="borough_rates_quality.csv" table='[borough_rates_quality#csv]' type='table'>
@@ -249,7 +249,7 @@
       <column datatype='real' name="[share_phone]" role='measure' type='quantitative' />
       <column datatype='real' name="[share_mobile]" role='measure' type='quantitative' />
       <extract count='-1' enabled='true' units='records'>
-        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/borough_rates_quality.hyper" schema='Extract' tablename='Extract'>
+        <connection class='hyper' dbname="data/extracts/borough_rates_quality.hyper" schema='Extract' tablename='Extract'>
           <relation name="borough_rates_quality.csv" table='[Extract].[Extract]' type='table' />
         </connection>
       </extract>
@@ -258,7 +258,7 @@
       <connection class='federated'>
         <named-connections>
           <named-connection caption="quality_summary" name='textscan.quality_summary'>
-            <connection class='textscan' directory="/Users/meetsutariya/Desktop/CivicLens/dashboard/data" filename="quality_summary.csv" password='' server='' />
+            <connection class='textscan' directory="data" filename="quality_summary.csv" password='' server='' />
           </named-connection>
         </named-connections>
         <relation connection='textscan.quality_summary' name="quality_summary.csv" table='[quality_summary#csv]' type='table'>
@@ -278,7 +278,7 @@
       <column datatype='string' name="[unit]" role='dimension' type='nominal' />
       <column datatype='string' name="[note]" role='dimension' type='nominal' />
       <extract count='-1' enabled='true' units='records'>
-        <connection class='hyper' dbname="/Users/meetsutariya/Desktop/CivicLens/dashboard/data/extracts/quality_summary.hyper" schema='Extract' tablename='Extract'>
+        <connection class='hyper' dbname="data/extracts/quality_summary.hyper" schema='Extract' tablename='Extract'>
           <relation name="quality_summary.csv" table='[Extract].[Extract]' type='table' />
         </connection>
       </extract>

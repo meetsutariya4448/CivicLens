@@ -1,0 +1,8 @@
+preset_id,item,value,unit,note
+P1_ALL_2024,Acquired occurrences,264750,requests,366/366 day partitions stable
+P1_ALL_2024,Duplicate or conflicting IDs,0,requests,full-cohort audit
+P1_ALL_2024,Quarantined: DST-ambiguous creation,58,requests,2024-11-03 01:00-01:59
+P1_ALL_2024,Currently Open (censored at cutoff),2967,requests,not dropped
+P1_ALL_2024,Duration-eligible,264692,requests,
+P1_ALL_2024,Unknown borough,0,requests,kept as separate count
+P1_ALL_2024,Zero-request days in source,5,days,"Apr 11-14, Jul 13 2024"

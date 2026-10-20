@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-20",
+  "status": "PASS",
+  "changes": "Relative workbook paths and six reviewed aggregate CSVs bundled for refresh; no analysis recomputation",
+  "original_twb_sha256": "6a915aabce3295ec23eabe6462433331f0a54ba008fbcbf34847eab86d05678e",
+  "original_twbx_sha256": "7911a105da68a0e90db5bef8b8e5cf39812059af706ac300eacb2d168aa9f79c",
+  "portable_twb_sha256": "31064bf3a89efc4da58ff1b5e8aa117ca3dbc73ab9ee11e424c382190748193e",
+  "portable_twbx_sha256": "89ecb3dc784d8b7001690530c7c57c3c164bf5f79609cc7f6dd9cb6dc6945e4c",
+  "extract_bytes_unchanged": {
+    "Data/extracts/volume_composition.hyper": "010f52b36788e2527ed5b685e16398110bbe83156a949e8123b208e0b7943c61",
+    "Data/extracts/closure_curves.hyper": "9decbeb8be0b8ed52fa69460b3a42135a8b27098a9ac53a658bfd48be4d45709",
+    "Data/extracts/closure_metrics.hyper": "c11ff6b9da716a00416dc5ca8036e16a38ec0de40a0367a9325c6cb537d1c48d",
+    "Data/extracts/comparison_metrics.hyper": "70879747e6e898f86efa2e1c1f63806b338fe95de8dc1f7d9bc3c4254f6cddee",
+    "Data/extracts/borough_rates_quality.hyper": "47dfc67b8c451e39774b3ea6a1e2a7a5c3aafee42f45b50eb68cf5e32a78de43",
+    "Data/extracts/quality_summary.hyper": "7a61317e2d7c1a509d7c4eb5b9e6425a62f99b5cd7eb8623cc69e2ff55c5541c"
+  },
+  "aggregate_csv_sha256": {
+    "volume_composition.csv": "0e4f32f8d499814bdbff979ab99c7285bfe457c3e4b55488ce41ddca8364b644",
+    "closure_curves.csv": "5022b0d0d48a7c6fca51310ea7436132b13f9ee7084c6fbf8b220d896fba4a95",
+    "closure_metrics.csv": "adf6215e1ca351f1a00cf8df205040b7d624312f829ff5a204963e2dbddd81fe",
+    "comparison_metrics.csv": "188f969d0891c290914b96e8ebac1a45e4b868367149f7ff5d9ee7f8c5cdc1ca",
+    "borough_rates_quality.csv": "8ebfea69ee045281d68b830c4a6727a3c3244e371a989ed1af54f77be8b0763d",
+    "quality_summary.csv": "3e46a05deedfcc0e753c3c75c3429d96f2a5f3c6281c4e1ecf80b23ac351ec82"
+  },
+  "ui_preview": "Original Tableau render retained; no new UI render asserted for this path-only publication preparation"
+}

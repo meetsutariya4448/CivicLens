@@ -25,3 +25,7 @@ Presets (`reporting_manifest.csv`): `P1_ALL_2024`, `P2_BOROUGH`, `P3_CHANNEL`, `
 **Status (2026-10-10):** done. Tableau Public 2026.2.3 opened the workbook after the XML/extract repairs, the packaged `CivicLens.twbx` was saved, and its six embedded Hyper extracts were verified cell-for-cell against `data/*.csv` (`artifacts/tableau_twbx_inspection.json`). This build has no Export Image / Copy Image / Print-to-PDF, so the preview `previews/dashboard_screen_capture.png` is a macOS screen capture of the rendered dashboard. Before any publication: remove the absolute local `directory=` paths and fix cosmetic items (point labels, axis titles, panel-1 legend). Static versions of all views are in `reports/figures/`.
 
 Note: Tableau Public requires extracts, so `write_twb()` also writes `data/extracts/*.hyper` (Hyper API pinned in `requirements.lock`).
+
+## Portable GitHub package — 2026-10-20
+
+Open `CivicLens.twbx`: it bundles six unchanged reviewed Hyper extracts plus their six aggregate CSVs, and contains no absolute Mac folder references. The standalone `CivicLens.twb` uses the public `data/` files beside it. `scripts/prepare_tableau_publication.py` performs and records the path-only packaging preparation without recomputing the study. The historical preview remains evidence of the original UI render; cosmetic improvements remain optional. Tableau Public hosting has not been performed.

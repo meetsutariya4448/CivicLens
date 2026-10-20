@@ -1,5 +1,7 @@
 # CivicLens
 
+Source repository: [CivicLens](https://github.com/meetsutariya4448/CivicLens). See [GitHub publication scope](docs/github_publication.md) for included assets and reproduction boundaries.
+
 **How quickly are NYC heat and hot-water complaints recorded as closed — and which comparisons can the records actually support?**
 
 CivicLens is a reproducible observational study of 264,750 HPD `HEAT/HOT WATER` service requests created in 2024 (NYC 311, `erm2-nwe9`), with measured data-platform evidence: DuckDB SQL, local PySpark, a real AWS S3 round trip, Databricks managed Delta and a local Tableau workbook. Closure means the administrative marker in 311, not a verified repair; requests are reported contacts, not incidents or need.

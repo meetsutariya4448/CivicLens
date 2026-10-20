@@ -26,3 +26,32 @@ build/
 # Tableau lock/recovery files
 .~*.twbr
 *.twbr
+
+# GitHub publication: local credentials and machine state
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+.databrickscfg
+*.pem
+*.key
+
+# Reviewed public dashboard inputs; request-level data/ stays excluded
+!dashboard/data/
+dashboard/data/*
+!dashboard/data/volume_composition.csv
+!dashboard/data/closure_curves.csv
+!dashboard/data/closure_metrics.csv
+!dashboard/data/comparison_metrics.csv
+!dashboard/data/borough_rates_quality.csv
+!dashboard/data/quality_summary.csv
+!dashboard/data/extracts/
+dashboard/data/extracts/*
+!dashboard/data/extracts/volume_composition.hyper
+!dashboard/data/extracts/closure_curves.hyper
+!dashboard/data/extracts/closure_metrics.hyper
+!dashboard/data/extracts/comparison_metrics.hyper
+!dashboard/data/extracts/borough_rates_quality.hyper
+!dashboard/data/extracts/quality_summary.hyper
+/Screenshot*.png

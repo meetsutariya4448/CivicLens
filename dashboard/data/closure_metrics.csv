@@ -1,0 +1,41 @@
+analysis_id,preset_id,comparison_axis,group_id,metric,unit,method_variant,estimate,lo,hi,interval,n,creation_weeks,status
+civiclens_heat2024_v1,P1_ALL_2024,ALL,ALL,F7,% closed by day 7,KM (mature cohort),98.63690629108473,97.92867169629595,99.20440288109312,95% paired week bootstrap (pointwise),264692,53,ok
+civiclens_heat2024_v1,P1_ALL_2024,ALL,ALL,F30,% closed by day 30,KM (mature cohort),98.85640669155028,98.18424017554189,99.41474198090351,95% paired week bootstrap (pointwise),264692,53,ok
+civiclens_heat2024_v1,P1_ALL_2024,ALL,ALL,RMST30,days,KM (mature cohort),2.0564039284689906,1.8246548306870392,2.2820973570813763,95% paired week bootstrap (pointwise),264692,53,ok
+civiclens_heat2024_v1,P1_ALL_2024,ALL,ALL,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.7399501338575136,,,none (different estimand),261665,53,comparator only
+civiclens_heat2024_v1,P2_BOROUGH,borough,BRONX,F7,% closed by day 7,KM (mature cohort),99.14111843138838,98.66957407303121,99.52012796350472,95% paired week bootstrap (pointwise),95473,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,BRONX,F30,% closed by day 30,KM (mature cohort),99.25004975228543,98.78753904306906,99.62786103743498,95% paired week bootstrap (pointwise),95473,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,BRONX,RMST30,days,KM (mature cohort),1.704673801877212,1.5325532444668677,1.8689215103907184,95% paired week bootstrap (pointwise),95473,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,BRONX,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.490869507124266,,,none (different estimand),94757,53,comparator only
+civiclens_heat2024_v1,P2_BOROUGH,borough,BROOKLYN,F7,% closed by day 7,KM (mature cohort),97.7958491173148,96.58379721462228,98.7628809164006,95% paired week bootstrap (pointwise),68371,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,BROOKLYN,F30,% closed by day 30,KM (mature cohort),98.21854294949533,97.11723290942356,99.1340853791583,95% paired week bootstrap (pointwise),68371,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,BROOKLYN,RMST30,days,KM (mature cohort),2.4180330808173895,2.0745271603223223,2.7750278196007696,95% paired week bootstrap (pointwise),68371,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,BROOKLYN,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.921941243966448,,,none (different estimand),67153,53,comparator only
+civiclens_heat2024_v1,P2_BOROUGH,borough,MANHATTAN,F7,% closed by day 7,KM (mature cohort),98.8151775590363,98.25579694666253,99.27724076189614,95% paired week bootstrap (pointwise),60853,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,MANHATTAN,F30,% closed by day 30,KM (mature cohort),99.0041575600222,98.46035687125469,99.4559999970362,95% paired week bootstrap (pointwise),60853,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,MANHATTAN,RMST30,days,KM (mature cohort),2.211164930849873,2.0148274416180207,2.3955641407941393,95% paired week bootstrap (pointwise),60853,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,MANHATTAN,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.9558536549036805,,,none (different estimand),60247,53,comparator only
+civiclens_heat2024_v1,P2_BOROUGH,borough,QUEENS,F7,% closed by day 7,KM (mature cohort),98.69427094550907,97.98964884154536,99.27436880637799,95% paired week bootstrap (pointwise),37144,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,QUEENS,F30,% closed by day 30,KM (mature cohort),98.81542106396701,98.12780126084289,99.375667125304,95% paired week bootstrap (pointwise),37144,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,QUEENS,RMST30,days,KM (mature cohort),2.019439654216331,1.7391269024843734,2.295998145938446,95% paired week bootstrap (pointwise),37144,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,QUEENS,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.6847859015448494,,,none (different estimand),36704,53,comparator only
+civiclens_heat2024_v1,P2_BOROUGH,borough,STATEN ISLAND,F7,% closed by day 7,KM (mature cohort),97.36934408979307,95.611307366535,98.66667724531895,95% paired week bootstrap (pointwise),2851,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,STATEN ISLAND,F30,% closed by day 30,KM (mature cohort),98.35145562960366,97.01932300986755,99.33401006700244,95% paired week bootstrap (pointwise),2851,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,STATEN ISLAND,RMST30,days,KM (mature cohort),2.340905270405443,2.031401555556627,2.7227930060431156,95% paired week bootstrap (pointwise),2851,53,ok
+civiclens_heat2024_v1,P2_BOROUGH,borough,STATEN ISLAND,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.8772899165213712,,,none (different estimand),2804,53,comparator only
+civiclens_heat2024_v1,P3_CHANNEL,channel,MOBILE,F7,% closed by day 7,KM (mature cohort),99.18681005915944,98.74900574805612,99.52314015914529,95% paired week bootstrap (pointwise),49189,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,MOBILE,F30,% closed by day 30,KM (mature cohort),99.33725019821495,98.93124094397132,99.66089217184117,95% paired week bootstrap (pointwise),49189,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,MOBILE,RMST30,days,KM (mature cohort),1.782792034955191,1.6119755751367064,1.9484578822254863,95% paired week bootstrap (pointwise),49189,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,MOBILE,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.6009280477842496,,,none (different estimand),48863,53,comparator only
+civiclens_heat2024_v1,P3_CHANNEL,channel,ONLINE,F7,% closed by day 7,KM (mature cohort),99.01305003606808,98.53579054712797,99.36227494462611,95% paired week bootstrap (pointwise),121992,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,ONLINE,F30,% closed by day 30,KM (mature cohort),99.2450324611451,98.83122797608156,99.56467561020752,95% paired week bootstrap (pointwise),121992,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,ONLINE,RMST30,days,KM (mature cohort),1.936756075610964,1.7396279188356174,2.133221642057387,95% paired week bootstrap (pointwise),121992,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,ONLINE,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.7307477698812244,,,none (different estimand),121071,53,comparator only
+civiclens_heat2024_v1,P3_CHANNEL,channel,PHONE,F7,% closed by day 7,KM (mature cohort),97.85693661708365,96.79654515003025,98.83315954524235,95% paired week bootstrap (pointwise),93511,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,PHONE,F30,% closed by day 30,KM (mature cohort),98.09648062794855,97.04118158657067,99.07585244365372,95% paired week bootstrap (pointwise),93511,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,PHONE,RMST30,days,KM (mature cohort),2.3564197158715743,2.0373041989274094,2.653803512343105,95% paired week bootstrap (pointwise),93511,53,ok
+civiclens_heat2024_v1,P3_CHANNEL,channel,PHONE,CLOSED_ONLY_MEAN_CAP30,days,naive closed-only comparator,1.8261508217995,,,none (different estimand),91731,53,comparator only
+civiclens_heat2024_v1_recent60,P4_RECENT60,ALL,ALL,F7,% closed by day 7,KM (censored),92.92191046713758,92.36369893209819,93.4539973066038,95% Greenwood log-log (IID reference),11056,9,reported
+civiclens_heat2024_v1_recent60,P4_RECENT60,ALL,ALL,F7,% closed by day 7,naive: all requests in denominator,82.96852387843705,,,none (biased by censoring),11056,9,comparator only
+civiclens_heat2024_v1_recent60,P4_RECENT60,ALL,ALL,F30,% closed by day 30,KM (censored),94.20459351833328,93.68271467390208,94.69765165873478,95% Greenwood log-log (IID reference),11056,9,reported
+civiclens_heat2024_v1_recent60,P4_RECENT60,ALL,ALL,F30,% closed by day 30,naive: all requests in denominator,83.79160636758321,,,none (biased by censoring),11056,9,comparator only
