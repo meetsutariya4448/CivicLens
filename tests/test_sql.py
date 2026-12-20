@@ -66,7 +66,7 @@ def test_rates_channels_sum_to_all_and_population_is_not_summed(full):
     for b, sub in br.groupby("borough"):
         assert sub.loc[sub.channel != "ALL", "n_requests"].sum() == sub.loc[sub.channel == "ALL", "n_requests"].iloc[0]
         assert sub["population"].nunique() == 1
-    assert (br["moe_sensitivity_status"].str.startswith("withheld")).all()   # all real MOEs are -555555555
+    assert (br["moe_sensitivity_status"].str.startswith("withheld")).all()   # all fixture MOEs use the controlled-estimate sentinel
 
 
 def test_calendar_spine_distinguishes_missing_from_zero(full):
