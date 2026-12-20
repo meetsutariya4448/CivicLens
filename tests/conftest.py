@@ -79,13 +79,42 @@ def write_snapshot(root: Path, snapshot_id: str, rows_by_part: dict) -> dict:
     return man
 
 
+def write_census_fixture(root: Path) -> None:
+    """Write synthetic Census rows through the same parser used by acquisition."""
+    from civiclens.config import load_config
+    from civiclens.geography import borough_map_df, parse_county_rows
+
+    cfg = load_config()
+    census_dir = root / "data" / "raw" / "census"
+    census_dir.mkdir(parents=True)
+    estimates = ["GEO_ID|B01003_E001|B01003_M001"]
+    geographies = ["GEO_ID|NAME|STATE|COUNTY|SUMLEVEL"]
+    for index, row in enumerate(borough_map_df(cfg).itertuples(index=False), start=1):
+        geo_id = f"0500000US{row.geoid}"
+        estimates.append(f"{geo_id}|{100_000 * index}|-555555555")
+        geographies.append(f"{geo_id}|{row.county}, New York|{row.state_fips}|{row.county_fips}|050")
+    estimate_path = census_dir / "estimates.txt"
+    geography_path = census_dir / "geographies.txt"
+    estimate_path.write_text("\n".join(estimates) + "\n")
+    geography_path.write_text("\n".join(geographies) + "\n")
+    parquet_path = census_dir / "census_county.parquet"
+    parse_county_rows(estimate_path, geography_path, cfg).to_parquet(parquet_path, index=False)
+    manifest = {"dir": str(census_dir.relative_to(root)),
+                "census_county_sha256": hashlib.sha256(parquet_path.read_bytes()).hexdigest()}
+    (root / "artifacts" / "private" / "manifests" / "census_latest.json").write_text(json.dumps(manifest))
+
+
 @pytest.fixture
 def fixture_project(tmp_path, monkeypatch):
     """Point the pipeline's data/manifests at a temporary project tree."""
     import civiclens.config as config
+    import civiclens.geography as geography
     import civiclens.quality as quality
     snap = "fixture_20240101T000000Z"
     man = write_snapshot(tmp_path, snap, FIXTURE_ROWS)
+    write_census_fixture(tmp_path)
+    monkeypatch.setattr(geography, "DATA_RAW", tmp_path / "data" / "raw")
+    monkeypatch.setattr(geography, "PRIVATE", tmp_path / "artifacts" / "private")
     monkeypatch.setattr(quality, "DATA_RAW", tmp_path / "data" / "raw")
     monkeypatch.setattr(quality, "DATA_PROCESSED", tmp_path / "data" / "processed")
     monkeypatch.setattr(quality, "PRIVATE", tmp_path / "artifacts" / "private")
