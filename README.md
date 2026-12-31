@@ -30,15 +30,18 @@ Read next: [executive memo](reports/executive_memo.md) · [technical report](rep
 | Tableau Public 2026.2.3 (Desktop) | Five-panel local workbook; packaged `.twbx` with six Hyper extracts of the aggregate CSVs | Extracts equal source tables cell-for-cell; full dashboard rendered ([preview](dashboard/previews/dashboard_screen_capture.png), screen capture); not published |
 | Reproduction | Fresh clone + new venv from `requirements.lock` + frozen inputs | 49 outputs byte-identical, 6 within floating tolerance |
 
-## Quick start
+## Verify a public checkout
 
 ```bash
 brew install uv openjdk@17
 uv venv --python 3.12 .venv && VIRTUAL_ENV=.venv uv pip sync requirements.lock && VIRTUAL_ENV=.venv uv pip install -e . --no-deps
 .venv/bin/python -m civiclens.run smoke          # environment checks
-.venv/bin/python -m pytest -q                    # 88 tests (integration/platform tests skip without private evidence)
-.venv/bin/python -m civiclens.run all            # regenerate everything from frozen inputs
+.venv/bin/python -m pytest -ra                   # show why checks that need private inputs are skipped
 ```
+
+The public checkout contains reviewed aggregates and the portable Tableau workbook.
+A full rebuild with `.venv/bin/python -m civiclens.run all` requires the private
+frozen inputs listed in the [reproducibility guide](docs/reproducibility.md#2-frozen-input-reproduction-no-network).
 
 Re-acquiring data (`civiclens.run revalidate/acquire`) creates a new snapshot of a mutable source; see [docs/reproducibility.md](docs/reproducibility.md).
 
